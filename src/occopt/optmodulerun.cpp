@@ -52,63 +52,12 @@ struct OptimizerModule
     bool needsSpeed;
     bool needsSize;
 };
-// Precolor(true);
-// RearrangePrecolors();
-//// printf("ssa\n");
-// TranslateToSSA();
-
-//// printf("const\n");
-// if (optflags & OPT_CONSTANT)
-//{
-//    //ConstantFlow(); /* propagate constants */
-//    RemoveInfiniteThunks();
-//    //			RemoveCriticalThunks();
-//    doms_only(false);
-//}
-////		if (optflags & OPT_RESHAPE)
-////			Reshape();		/* loop expression reshaping */
-//// printf("stren\n");
-// if (!(chosenAssembler->arch->denyopts & DO_NOGLOBAL))
-//{
-//    if ((cparams.prm_optimize_for_speed) && (optflags & OPT_LSTRENGTH))
-//        ReduceLoopStrength(); /* loop index variable strength reduction */
-//                              // printf("invar\n");
-//    if ((cparams.prm_optimize_for_speed) && (optflags & OPT_INVARIANT))
-//        MoveLoopInvariants(); /* move loop invariants out of loops */
-//}
-// if ((optflags & OPT_GCSE) && !(chosenAssembler->arch->denyopts & DO_NOGCSE))
-//{
-//    // printf("alias\n");
-//    AliasPass1();
-//}
-//// printf("ssa out\n");
-// TranslateFromSSA(false);
-// removeDead(blockArray[0]);
-////		RemoveCriticalThunks();
-// if ((optflags & OPT_GLOBAL) && !(chosenAssembler->arch->denyopts & DO_NOGLOBAL))
-//{
-//    // printf("alias 2\n");
-//    SetGlobalTerms();
-//    AliasPass2();
-//    // printf("global\n");
-//    GlobalOptimization(); /* partial redundancy, code motion */
-//    AliasRundown();
-//}
-// nextTemp = tempBottom;
-//// printf("end opt\n");
-// RemoveCriticalThunks();
-// removeDead(blockArray[0]);
-// RemoveInfiniteThunks();
-
-void OptimizePrecolor() { Precolor(true); }
 void SSAIn() { TranslateToSSA(); }
 void SSAOut() { TranslateFromSSA(false); }
 void RemoveDead() { removeDead(blockArray[0]); }
 void ResetTempBottom() { nextTemp = tempBottom; }
 void RedoDoms() { doms_only(false); }
 OptimizerModule Modules[]{
-    {OptimizePrecolor, nullptr, ~0, 0, false, false},  // Precolor(true);
-    {RearrangePrecolors, nullptr, ~0, 0, false, false},
     {MoveLoopVariables, "Move Loop Invariants", OPT_INVARIANT, DO_NOGCSE, true, false},
     {SSAIn, nullptr, ~0, 0, false, false},
     {ConstantFlow, "Constant Optimization", OPT_CONSTANT, DO_NOCONST, false, false},

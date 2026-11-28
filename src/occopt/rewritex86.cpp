@@ -394,7 +394,7 @@ void ProcessOneInd(SimpleExpression* match, SimpleExpression** ofs1, SimpleExpre
             switch (ins->dc.opcode)
             {
                 case i_add:
-                    if (!tempInfo[ins->ans->offset->sp->i]->inductionLoop)
+                    //                    if (!tempInfo[ins->ans->offset->sp->i]->inductionLoop)
                     {
                         if (*ofs1 && ins->ans->offset->sp->i == (*ofs1)->sp->i)
                         {
@@ -499,7 +499,7 @@ void ProcessOneInd(SimpleExpression* match, SimpleExpression** ofs1, SimpleExpre
                     }
                     break;
                 case i_sub:
-                    if (!tempInfo[ins->ans->offset->sp->i]->inductionLoop)
+                    //                    if (!tempInfo[ins->ans->offset->sp->i]->inductionLoop)
                     {
                         if (*ofs1 && ins->ans->offset->sp->i == (*ofs1)->sp->i)
                         {

@@ -256,12 +256,12 @@ void Optimize(SimpleSymbol* funcsp)
     }
     else
     {
-        Precolor(false);
-        RearrangePrecolors();
         RemoveCriticalThunks();
         RemoveInfiniteThunks();
     }
 
+    Precolor(false);
+    RearrangePrecolors();
     /* backend modifies ICODE to improve code generation */
     examine_icode(intermed_head);
     /* register allocation - this first where we go into SSA form and backi s because
@@ -276,7 +276,6 @@ void Optimize(SimpleSymbol* funcsp)
     liveVariables();
     doms_only(true);
     TranslateToSSA();
-    CalculateInduction();
     /* lower for backend, e.g. do transformations that will improve the eventual
      * code gen, such as picking scaled indexed modes, moving constants, etc...
      */

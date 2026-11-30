@@ -1,7 +1,7 @@
 ## OASM Directives
 
  
- Directives are used to indicate the assembler should interpret the statement as something other than an instruction to the processor.  For example they can be used to define data, or to create seperate sections for grouping code and/or data.  
+ Directives are used to indicate the assembler should interpret the statement as something other than an instruction to the processor.  For example they can be used to define data, or to create separate sections for grouping code and/or data.  
  
  Natively, directives are always enclosed in brackets, for example to define a byte of data:
  

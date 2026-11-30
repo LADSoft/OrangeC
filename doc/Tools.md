@@ -65,7 +65,7 @@
 
 ## Tools Setup
  
- The tools come with configuration files that set up their run-time enviroment. These are automatically read relative to the binaries, therefore only the OrangeC bin directory must be on PATH.
+ The tools come with configuration files that set up their run-time environment. These are automatically read relative to the binaries, therefore only the OrangeC bin directory must be on PATH.
 
 For example, if the tools are installed in c:\\orangec, the following command line command is enough to set up the OrangeC environment:
 

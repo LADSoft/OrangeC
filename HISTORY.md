@@ -677,7 +677,7 @@
 * occ: fix static_assert error to be more obvious, add C++17 version of static_assert
 * occ: don't reserve space for static const integral members of structures
 * occ: fix variable size arrays to convert to char* properly
-* occ: int and long are same (on x86) for purposes of argument deduction.  Exact match is still prefered.
+* occ: int and long are same (on x86) for purposes of argument deduction.  Exact match is still preferred.
 * occ: bool was sometimes considered the same as char
 * occ: fix crash when initializing bool with a function address (should result in true)
 * occ: allow forward declaration of a non-member class, within a class
@@ -933,7 +933,7 @@
 * ocide: fix problem with runaway stack, when a structure reference is used inside itself
 * ocide/brc: fix some problems generating and parsing browse information
 * ocide: fix disassembler to not crash for long C++ function names
-* omake: fix wildcard function to check for file existance
+* omake: fix wildcard function to check for file existence
 * build: use 'wildcard' function instead of spawning to a dir or ls command
 * rtl: fix problems with complex math library: there was still code for long double complex using the old long double format
 * rtl: printf family (and by extension C++ libraries) couldn't deal with LLONG_MIN or unsigned long longs >= ULLONG_MAX/2

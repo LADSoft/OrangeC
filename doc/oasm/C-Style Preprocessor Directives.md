@@ -1,7 +1,7 @@
 ### C-Style Preprocessor Directives
 
  
- The C-Style preprocessor directives are compatible with similar directives that are existant in preprocessors for C compilers.  OAsm does not change the behavior of these directives other than to change the initial character which introduces the directive from '\#' to '%'.
+ The C-Style preprocessor directives are compatible with similar directives that are existent in preprocessors for C compilers.  OAsm does not change the behavior of these directives other than to change the initial character which introduces the directive from '\#' to '%'.
 
 
 #### %define

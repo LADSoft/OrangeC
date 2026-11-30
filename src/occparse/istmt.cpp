@@ -65,8 +65,10 @@
 #include "symtab.h"
 #include "constopt.h"
 #include "types.h"
-
-Optimizer::SimpleSymbol* currentFunction;
+#include "igen.h"
+#include "ipeep.h"
+#include "ilcse.h"
+#include "iflowgraph.h"
 
 namespace Parser
 {
@@ -1108,6 +1110,7 @@ void genfunc(SYMBOL* funcsp, bool doOptimize)
  */
 {
     int flags = 0;
+    Optimizer::flowInit();
     retLabs.clear();
     rttiStatements.clear();
     Optimizer::IMODE* oldReturnImode = returnImode;
@@ -1138,9 +1141,9 @@ void genfunc(SYMBOL* funcsp, bool doOptimize)
     }
 
     SetReturnSym(funcsp);
-    oldCurrentFunction = currentFunction;
-    currentFunction = Optimizer::SymbolManager::Get(funcsp);
-    currentFunction->initialized = true;
+    oldCurrentFunction = Optimizer::currentFunction;
+    Optimizer::currentFunction = Optimizer::SymbolManager::Get(funcsp);
+    Optimizer::currentFunction->initialized = true;
     CopyVariables(funcsp);
     returnImode = nullptr;
     while (tmpl)
@@ -1181,7 +1184,7 @@ void genfunc(SYMBOL* funcsp, bool doOptimize)
 
     /* in C99 inlines can clash if declared 'extern' in multiple modules */
     /* in C++ we introduce virtual functions that get coalesced at link time */
-    if (!currentFunction->isinternal && (funcsp->sb->attribs.inheritable.linkage4 == Linkage::virtual_ || tmpl))
+    if (!Optimizer::currentFunction->isinternal && (funcsp->sb->attribs.inheritable.linkage4 == Linkage::virtual_ || tmpl))
     {
         funcsp->sb->attribs.inheritable.linkage4 = Linkage::virtual_;
         Optimizer::gen_virtual(Optimizer::SymbolManager::Get(funcsp), Optimizer::vt_code);
@@ -1251,7 +1254,7 @@ void genfunc(SYMBOL* funcsp, bool doOptimize)
     Optimizer::SymbolManager::Get(funcsp)->allocaUsed = funcsp->sb->allocaUsed;
     Optimizer::AddFunction();
 
-    if (!currentFunction->isinternal && (funcsp->sb->attribs.inheritable.linkage4 == Linkage::virtual_ || tmpl))
+    if (!Optimizer::currentFunction->isinternal && (funcsp->sb->attribs.inheritable.linkage4 == Linkage::virtual_ || tmpl))
         Optimizer::gen_endvirtual(Optimizer::SymbolManager::Get(funcsp));
 
     StatementGenerator::AllocateLocalContext(emptyBlockdata, funcsp, Optimizer::nextLabel);
@@ -1260,7 +1263,7 @@ void genfunc(SYMBOL* funcsp, bool doOptimize)
 
     Optimizer::intermed_head = nullptr;
     theCurrentFunc = oldCurrentFunc;
-    currentFunction = oldCurrentFunction;
+    Optimizer::currentFunction = oldCurrentFunction;
     returnImode = oldReturnImode;
     if (Optimizer::blockCount > maxBlocks)
         maxBlocks = Optimizer::blockCount;

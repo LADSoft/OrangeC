@@ -52,6 +52,7 @@
 #include "constopt.h"
 #include "SymbolManager.h"
 #include <unordered_set>
+#include "igen.h"
 
 namespace Parser
 {
@@ -91,8 +92,8 @@ void CleanupInlineAnonymousVars()
     {
         uses_substack_or_passthrough = (head->dc.opcode == Optimizer::i_substack) || (head->dc.opcode == Optimizer::i_inlineasm);
     }
-    bool minimalOpts =
-        currentFunction->xc || !currentFunction->canThrow || Optimizer::cparams.prm_stackprotect || uses_substack_or_passthrough;
+    bool minimalOpts = Optimizer::currentFunction->xc || !Optimizer::currentFunction->canThrow ||
+                       Optimizer::cparams.prm_stackprotect || uses_substack_or_passthrough;
     // find any 'variables that can also be worked with
     //
     for (auto head = Optimizer::intermed_head; head; head = head->fwd)
@@ -770,10 +771,10 @@ Optimizer::IMODE* gen_inline(SYMBOL* funcsp, EXPRESSION* node, int flags)
     {
         return nullptr;
     }
-    if (currentFunction != argCurrentFunction)
+    if (Optimizer::currentFunction != argCurrentFunction)
     {
         argTable.clear();
-        argCurrentFunction = currentFunction;
+        argCurrentFunction = Optimizer::currentFunction;
     }
     PushInlineLineContext();
     inlineNesting++;

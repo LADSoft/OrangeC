@@ -65,6 +65,7 @@
 #include "templatehash.h"
 #include "SymbolProperties.h"
 #include "vtab.h"
+#include "igen.h"
 namespace Parser
 {
 static std::unordered_set<SYMBOL*> enteredInlines;
@@ -399,14 +400,14 @@ static void DumpInlineLocalUninitializer(std::pair<SYMBOL*, EXPRESSION*>& uninit
     Optimizer::exitBlock = 0;
     consIndex = 0;
     retcount = 0;
-    currentFunction = Optimizer::SymbolManager::Get(newFunc);
-    currentFunction->initialized = true;
+    Optimizer::currentFunction = Optimizer::SymbolManager::Get(newFunc);
+    Optimizer::currentFunction->initialized = true;
     newFunc->sb->attribs.inheritable.linkage4 = Linkage::virtual_;
     Optimizer::cseg();
 
     iexpr_func_init();
     gen_func(MakeExpression(ExpressionNode::global_, newFunc), 1);
-    Optimizer::gen_virtual(currentFunction, Optimizer::vt_code);
+    Optimizer::gen_virtual(Optimizer::currentFunction, Optimizer::vt_code);
     Optimizer::addblock(-1);
     Optimizer::gen_icode(Optimizer::i_prologue, 0, 0, 0);
     codeLabelOffset = Optimizer::nextLabel - INT_MIN;
@@ -423,9 +424,9 @@ static void DumpInlineLocalUninitializer(std::pair<SYMBOL*, EXPRESSION*>& uninit
     gen_icode(Optimizer::i_ret, nullptr, Optimizer::make_immed(ISZ_UINT, 0), nullptr);
 
     Optimizer::AddFunction();
-    Optimizer::gen_endvirtual(currentFunction);
+    Optimizer::gen_endvirtual(Optimizer::currentFunction);
     Optimizer::intermed_head = nullptr;
-    currentFunction = nullptr;
+    Optimizer::currentFunction = nullptr;
 }
 SYMBOL* getvc1Thunk(int offset)
 {

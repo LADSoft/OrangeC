@@ -26,6 +26,7 @@
 #pragma once
 
 #include <stack>
+#include "iblock.h"
 
 namespace Parser
 {

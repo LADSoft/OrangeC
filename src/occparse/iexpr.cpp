@@ -38,6 +38,10 @@
 #include "Utils.h"
 #include "istmt.h"
 #include "init.h"
+#include "iflowgraph.h"
+#include "igen.h"
+#include "ipeep.h"
+#include "ilcse.h"
 
 /*
  *      this module contains all of the code generation routines

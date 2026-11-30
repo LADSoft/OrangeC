@@ -36,6 +36,9 @@
 #include "iconfl.h"
 #include "ilocal.h"
 #include "irc.h"
+#include "itemp.h"
+#include "iflowgraph.h"
+#include "idefines.h"
 namespace Optimizer
 {
 int uses_substack;

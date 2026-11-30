@@ -49,6 +49,7 @@
 #include "outcode.h"
 #include "igen.h"
 #include "ilunstream.h"
+#include "genins.h"
 
 #ifdef HAVE_UNISTD_H
 #    include <unistd.h>
@@ -59,8 +60,6 @@
 #else
 #    define CONSOLE_DEVICE "/dev/tty"
 #endif
-
-Optimizer::SimpleSymbol* currentFunction;
 
 void diag(const char*, ...) {}
 void regInit() {}
@@ -302,11 +301,11 @@ bool ProcessData(const char* name)
                 Optimizer::intermed_tail = Optimizer::intermed_tail->fwd;
             Optimizer::fltexp = v->funcData->fltexp;
             Optimizer::fastcallAlias = v->funcData->fastcallAlias;
-            currentFunction = v->funcData->name;
-            currentFunction->ellipsePos = v->funcData->ellipsePos;
-            Optimizer::noStackFrame = currentFunction->noStackFrame;
+            Optimizer::currentFunction = v->funcData->name;
+            Optimizer::currentFunction->ellipsePos = v->funcData->ellipsePos;
+            Optimizer::noStackFrame = Optimizer::currentFunction->noStackFrame;
             generate_instructions(Optimizer::intermed_head);
-            flush_peep(currentFunction, nullptr);
+            flush_peep(Optimizer::currentFunction, nullptr);
         }
         else
         {

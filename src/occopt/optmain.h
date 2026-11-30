@@ -27,8 +27,6 @@
 
 #include "CmdSwitch.h"
 
-extern Optimizer::SimpleSymbol* currentFunction;
-
 namespace Parser
 {
 extern int anonymousNotAlloc;

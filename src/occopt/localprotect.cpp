@@ -35,6 +35,8 @@
 #include "irc.h"
 #include "optmain.h"
 #include "ObjSymbol.h"
+#include "stackalloc.h"
+
 namespace Optimizer
 {
 static std::unordered_map<std::string, int> nameMap;

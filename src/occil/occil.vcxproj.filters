@@ -24,7 +24,7 @@
     <ClInclude Include="gen.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="igen.h">
+    <ClInclude Include="genins.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="invoke.h">
@@ -48,6 +48,12 @@
     <ClInclude Include="x86regs.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="..\occopt\igen.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\occopt\ilcse.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Delegate.cpp">
@@ -56,7 +62,7 @@
     <ClCompile Include="gen.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="igen.cpp">
+    <ClCompile Include="genins.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="invoke.cpp">
@@ -80,9 +86,6 @@
     <ClCompile Include="..\occopt\configx86.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\occopt\iblock.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="..\occopt\ifloatconv.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -90,9 +93,6 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="..\occopt\iout.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="..\occopt\memory.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="..\occopt\output.cpp">
@@ -111,6 +111,12 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="msilusing.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\occopt\ilcse.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\occopt\igen.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>

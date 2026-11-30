@@ -27,7 +27,9 @@
 #include <cassert>
 #include <algorithm>
 
+#include "ctypes.h"
 #include "LexToken.h"
+#include "iblock.h"
 
 namespace Parser
 {

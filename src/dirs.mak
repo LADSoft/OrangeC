@@ -27,10 +27,10 @@
 TOOLDIRS := adl oasm
 ifeq "$(COMPILER)" "gcc-linux"
 
-DIRS := sqlite3 util objlib netlib occopt obrc ocpp ogrep oasm dlhex dlmz dlpe olib olink \
+DIRS := sqlite3 util objlib netlib beLib occopt obrc ocpp ogrep oasm dlhex dlmz dlpe olib olink \
        oimplib omake onm orc occparse occpr occ occil gccocc arocc clocc linkocc libocc ieeeconvert
 else
-DIRS := sqlite3 util objlib libhostfxr netlib occopt obrc ocpp ogrep oasm dlhex dlmz dlpe olib olink \
+DIRS := sqlite3 util objlib libhostfxr netlib beLib occopt obrc ocpp ogrep oasm dlhex dlmz dlpe olib olink \
        oimplib omake onm orc occparse occpr occ occil ieeeconvert \
        gccocc arocc clocc linkocc libocc \
        help

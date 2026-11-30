@@ -31,7 +31,6 @@
 extern CmdSwitchParser SwitchParser;
 extern CmdSwitchBool single;
 
-extern Optimizer::SimpleSymbol* currentFunction;
 void regInit(void);
 void diag(const char* fmt, ...);
 void Import(void);

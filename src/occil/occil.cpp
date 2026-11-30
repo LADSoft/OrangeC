@@ -48,9 +48,9 @@
 #include "invoke.h"
 #include "MsilProcess.h"
 #include "gen.h"
+#include "genins.h"
 #include "ilunstream.h"
 
-Optimizer::SimpleSymbol* currentFunction;
 int noStackTrace;
 void regInit() {}
 void diag(const char* fmt, ...) {}
@@ -194,11 +194,11 @@ void ProcessData(Optimizer::BaseData* v)
             break;
         case Optimizer::DT_DEFINITION:
             if (v->symbol.sym->tp->type == Optimizer::st_func)
-                currentFunction = v->symbol.sym;
+                Optimizer::currentFunction = v->symbol.sym;
             msil_oa_gen_strlab(v->symbol.sym);
             global(v->symbol.sym, v->symbol.i);
             if (v->symbol.sym->tp->type == Optimizer::st_func)
-                currentFunction = nullptr;
+                Optimizer::currentFunction = nullptr;
             break;
         case Optimizer::DT_LABELDEFINITION:
             msil_oa_put_string_label(v->i, 0);
@@ -322,10 +322,10 @@ bool ProcessData(const char* name)
                 Optimizer::intermed_tail = Optimizer::intermed_tail->fwd;
             Optimizer::fltexp = v->funcData->fltexp;
             Optimizer::fastcallAlias = v->funcData->fastcallAlias;
-            currentFunction = v->funcData->name;
+            Optimizer::currentFunction = v->funcData->name;
             generate_instructions(Optimizer::intermed_head);
-            msil_flush_peep(currentFunction, nullptr);
-            currentFunction = nullptr;
+            msil_flush_peep(Optimizer::currentFunction, nullptr);
+            Optimizer::currentFunction = nullptr;
         }
         else
         {

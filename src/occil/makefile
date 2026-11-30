@@ -1,6 +1,6 @@
 # Software License Agreement
 # 
-#     Copyright(C) 1994-2025 David Lindauer, (LADSoft)
+#     Copyright(C) 1994-2026 David Lindauer, (LADSoft)
 # 
 #     This file is part of the Orange C Compiler package.
 # 
@@ -26,9 +26,9 @@ include ../pathext2.mak
 
 NAME=occil
 MAIN_FILE=occil.cpp
-INCLUDES=..$(PATHEXT2)util ..$(PATHEXT2)ocpp ..$(PATHEXT2)occopt ..$(PATHEXT2)objlib ..$(PATHEXT2)netlib
+INCLUDES=..$(PATHEXT2)util ..$(PATHEXT2)ocpp ..$(PATHEXT2)occopt ..$(PATHEXT2)objlib ..$(PATHEXT2)netlib ..$(PATHEXT2)beLib
 CPP_DEPENDENCIES=$(wildcard *.cpp)
-LIB_DEPENDENCIES=netlib ocpplib occopt util
+LIB_DEPENDENCIES=netlib ocpplib occopt beLib util
 DEFINES=x64 USE_LONGLONG
 H_FILES=$(wildcard *.h)
 
@@ -39,4 +39,4 @@ endif
 include ../redirect.mak
 
 DISTRIBUTE: copyexe
-	$(COPY) target.cfg $(DISTBIN)$(PATHEXT2)occil.cfg
+	$(COPY) target.cfg $(DISTBIN)$(PATHEXT2)occil.cfg

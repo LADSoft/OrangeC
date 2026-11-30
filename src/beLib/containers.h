@@ -27,6 +27,55 @@
 #include <set>
 #include <climits>
 #include <type_traits>
+#include <list>
+
+template <class T>
+class TestableList
+{
+  public:
+    void clear()
+    {
+        set.clear();
+        list.clear();
+    }
+    auto begin() { return list.begin(); }
+    auto end() { return list.end(); }
+    void push_back(T val)
+    {
+        set.insert(val);
+        list.push_back(val);
+    }
+    void pop_back()
+    {
+        if (list.size())
+        {
+            set.erase(list.back());
+            list.pop_back();
+        }
+    }
+    void push(T val) { push_back(val); }
+    void pop() { return pop_back(); }
+    void push_front(T val)
+    {
+        set.insert(val);
+        list.push_front(val);
+    }
+    void pop_front()
+    {
+        if (list.size())
+        {
+            set.erase(list.front());
+            list.pop_front();
+        }
+    }
+    auto top() { return list.back(); }
+    auto test(T val) { return set.find(val) != set.end(); }
+    bool empty() { return list.empty(); }
+
+  private:
+    std::set<T> set;
+    std::list<T> list;
+};
 
 // sadly we have to have a bitset to speed up the live algorithm.  This should be a 20-25% speedup so we can't just ignore it....
 // std::vector<std::bool> doesn't suffice because there are no guarantees on the implementation

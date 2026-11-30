@@ -39,19 +39,17 @@
 #include "optmain.h"
 #include "memory.h"
 #include "irc.h"
+#include "iflowgraph.h"
+#include "igen.h"
+#include "itemp.h"
+#include "idefines.h"
 
 void diag(const char* fmt, ...) {}
 
 namespace Optimizer
 {
-SimpleVector<FastList<QUAD*>> instructionDefines;
-SimpleVector<FastList<QUAD*>> instructionUses;
-SimpleVector<FastList<Block*>> blockDefines;
-int tempBottom, nextTemp;
 
-IMODE* InitTempOpt(int size1, int size2);
-
-static void CalculateFastcall(SimpleSymbol* funcsp, std::vector<SimpleSymbol*>& functionVariables)
+void CalculateFastcall(SimpleSymbol* funcsp, std::vector<SimpleSymbol*>& functionVariables)
 {
     fastcallAlias = 0;
 #ifndef CPPTHISCALL
@@ -90,29 +88,6 @@ static void CalculateFastcall(SimpleSymbol* funcsp, std::vector<SimpleSymbol*>& 
             }
         }
     }
-}
-SimpleExpression* anonymousVar(enum e_scc_type storage_class, SimpleType* tp)
-{
-    static int anonct = 1;
-    char buf[256];
-    SimpleSymbol* rv = Allocate<SimpleSymbol>();
-    //    rv->key = NextSymbolKey();
-    if (tp->size == 0 && (tp->type == st_struct || tp->type == st_union))
-        tp = tp->sp->tp;
-    rv->storage_class = storage_class;
-    rv->tp = tp;
-    rv->anonymous = true;
-    rv->allocate = !Parser::anonymousNotAlloc;
-    if (currentFunction)
-        rv->i = currentFunction->i;
-    my_sprintf(buf, "$anontempSE%d", anonct++);
-    rv->name = rv->outputName = litlate(buf);
-    rv->align = tp->sp && tp->sp->align ? tp->sp->align : alignFromISZ(tp->sizeFromType);
-    cacheTempSymbol(rv);
-    SimpleExpression* rve = Allocate<SimpleExpression>();
-    rve->type = storage_class == scc_auto || storage_class == scc_parameter ? se_auto : se_global;
-    rve->sp = rv;
-    return rve;
 }
 static void MoveLastToPosition(QUAD* bl1)
 {
@@ -335,73 +310,6 @@ static void CreateAssemblyTemps()
     }
 }
 
-static int AllocatempOpt(int size1)
-{
-    int t;
-    int i;
-    IMODE* rv;
-    while (nextTemp < tempCount)
-    {
-        if (!tempInfo[nextTemp]->inUse)
-            break;
-        nextTemp++;
-    }
-    if (nextTemp < tempCount)
-    {
-        int n = tempCount;
-        tempCount = nextTemp;
-        rv = tempreg(size1, false);
-        tempCount = n;
-    }
-    else
-    {
-        rv = tempreg(size1, false);
-    }
-    t = rv->offset->sp->i;
-    if (tempCount >= tempInfo.size() - 50)
-    {
-        tempInfo.resize(tempCount + 2000);
-        colors.resize(tempCount + 2000);
-        precolored.resize(tempCount + 2000);
-        InstructionDefinesSsa.resize(tempCount + 2000);
-        BlockDefinesSsa.resize(tempCount + 2000);
-        InstructionUsesSsa.resize(tempCount + 2000);
-    }
-    if (!tempInfo[t])
-    {
-        tempInfo[t] = oAllocate<TempInfo>();
-    }
-    else
-    {
-        memset(tempInfo[t], 0, sizeof(TempInfo));
-    }
-    tempInfo[t]->enode = rv->offset;
-    nextTemp = t;
-    tempInfo[t]->partition = t;
-    colors[t] = -1;
-    tempInfo[t]->inUse = true;
-    return t;
-}
-IMODE* InitTempOpt(int size1, int size2)
-{
-    int t = AllocatempOpt(size1);
-    tempInfo[t]->preSSATemp = -1;
-    tempInfo[t]->postSSATemp = -1;
-    tempInfo[t]->oldInductionVar = -1;
-    if (size2 < 0)
-        size2 = -size2;
-    if (size2 == ISZ_UINT)
-        size2 = chosenAssembler->arch->compatibleIntSize;
-    if (size2 == ISZ_ADDR)
-    {
-        tempInfo[t]->usedAsAddress = true;
-        size2 = chosenAssembler->arch->compatibleAddrSize;
-    }
-    if (size2 >= ISZ_FLOAT && size2 != ISZ_BITINT)
-        tempInfo[t]->usedAsFloat = true;
-    tempInfo[t]->size = size2;
-    return tempInfo[t]->enode->sp->imvalue;
-}
 static void InitTempInfo(void)
 {
     QUAD* head = intermed_head;
@@ -491,71 +399,6 @@ static void InitTempInfo(void)
                         tempInfo[tnum]->usedAsFloat = true;
                 }
             }
-        }
-        head = head->fwd;
-    }
-}
-void insertDefines(QUAD* head, Block* b, int tnum)
-{
-    instructionDefines[tnum].push_back(head);
-    blockDefines[tnum].push_back(b);
-}
-void insertUses(QUAD* head, int dest)
-{
-    for (auto q : instructionUses[dest])
-    {
-        if (q == head)
-            return;
-    }
-    instructionUses[dest].push_back(head);
-}
-void definesInfo(void)
-{
-    instructionDefines.clear();
-    instructionDefines.resize(tempCount + 4000);
-    blockDefines.clear();
-    blockDefines.resize(tempCount + 4000);
-    QUAD* head = intermed_head;
-    Block* block = nullptr;
-    while (head)
-    {
-        if (head->dc.opcode == i_block)
-            block = head->block;
-        if ((head->temps & TEMP_ANS) && head->ans->mode == i_direct)
-        {
-            int tnum = head->ans->offset->sp->i;
-            insertDefines(head, block, tnum);
-        }
-        head = head->fwd;
-    }
-}
-void usesInfo(void)
-{
-    instructionUses.clear();
-    instructionUses.resize(tempCount);
-    QUAD* head = intermed_head;
-    while (head)
-    {
-        if ((head->temps & TEMP_ANS) && head->ans->mode == i_ind)
-        {
-            if (head->ans->offset)
-                insertUses(head, head->ans->offset->sp->i);
-            if (head->ans->offset2)
-                insertUses(head, head->ans->offset2->sp->i);
-        }
-        if (head->temps & TEMP_LEFT)
-        {
-            if (head->dc.left->offset)
-                insertUses(head, head->dc.left->offset->sp->i);
-            if (head->dc.left->offset2)
-                insertUses(head, head->dc.left->offset2->sp->i);
-        }
-        if (head->temps & TEMP_RIGHT)
-        {
-            if (head->dc.right->offset)
-                insertUses(head, head->dc.right->offset->sp->i);
-            if (head->dc.right->offset2)
-                insertUses(head, head->dc.right->offset2->sp->i);
         }
         head = head->fwd;
     }

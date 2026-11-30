@@ -27,12 +27,14 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="..\occopt\igen.h" />
+    <ClInclude Include="..\occopt\ilcse.h" />
     <ClInclude Include="be.h" />
     <ClInclude Include="beIntrins.h" />
     <ClInclude Include="beIntrinsicProtos.h" />
     <ClInclude Include="dbgtypes.h" />
     <ClInclude Include="gen.h" />
-    <ClInclude Include="igen.h" />
+    <ClInclude Include="genins.h" />
     <ClInclude Include="InstructionParser2.h" />
     <ClInclude Include="invoke.h" />
     <ClInclude Include="occ.h" />
@@ -53,12 +55,12 @@
     <ClCompile Include="..\occopt\config.cpp" />
     <ClCompile Include="..\occopt\configmsil.cpp" />
     <ClCompile Include="..\occopt\configx86.cpp" />
-    <ClCompile Include="..\occopt\iblock.cpp" />
     <ClCompile Include="..\occopt\ifloatconv.cpp" />
+    <ClCompile Include="..\occopt\igen.cpp" />
+    <ClCompile Include="..\occopt\ilcse.cpp" />
     <ClCompile Include="..\occopt\ildata.cpp" />
     <ClCompile Include="..\occopt\ilunstream.cpp" />
     <ClCompile Include="..\occopt\iout.cpp" />
-    <ClCompile Include="..\occopt\memory.cpp" />
     <ClCompile Include="..\occopt\OptUtils.cpp" />
     <ClCompile Include="..\occopt\output.cpp" />
     <ClCompile Include="..\occopt\symfuncs.cpp" />
@@ -84,7 +86,7 @@
     <ClCompile Include="beIntrins.cpp" />
     <ClCompile Include="dbgtypes.cpp" />
     <ClCompile Include="gen.cpp" />
-    <ClCompile Include="igen.cpp" />
+    <ClCompile Include="genins.cpp" />
     <ClCompile Include="InstructionParser.cpp" />
     <ClCompile Include="invoke.cpp" />
     <ClCompile Include="occ.cpp" />
@@ -95,6 +97,9 @@
     <ClCompile Include="x64stub.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\beLib\beLib.vcxproj">
+      <Project>{f3ed8b56-9668-41ac-bf9f-9d67dfa34047}</Project>
+    </ProjectReference>
     <ProjectReference Include="..\objlib\objlib.lib.vcxproj">
       <Project>{22e147d5-e684-4b10-9cb4-d6cd8ef02118}</Project>
     </ProjectReference>
@@ -202,7 +207,7 @@
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;USE_LONGLONG;TARGET_OS_WINDOWS;BORLAND;MICROSOFT;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
-      <AdditionalIncludeDirectories>..\ocpp;..\oasm;..\util;..\objlib;..\netlib;..\occopt;..\occparse</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\ocpp;..\oasm;..\util;..\objlib;..\netlib;..\occopt;..\occparse;..\beLib</AdditionalIncludeDirectories>
       <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
       <LanguageStandard>stdcpp17</LanguageStandard>
     </ClCompile>
@@ -223,7 +228,7 @@
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;USE_LONGLONG;TARGET_OS_WINDOWS;BORLAND;MICROSOFT;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
-      <AdditionalIncludeDirectories>..\ocpp;..\oasm;..\util;..\objlib;..\netlib;..\occopt;..\occparse</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\ocpp;..\oasm;..\util;..\objlib;..\netlib;..\occopt;..\occparse;..\beLib</AdditionalIncludeDirectories>
       <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
       <LanguageStandard>stdcpp17</LanguageStandard>
       <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
@@ -243,7 +248,7 @@
       <PreprocessorDefinitions>WIN32;_DEBUG;_CONSOLE;USE_LONGLONG;x64;TARGET_OS_WINDOWS;BORLAND;MICROSOFT;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_WARNINGS;x64;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
-      <AdditionalIncludeDirectories>..\ocpp;..\oasm;..\util;..\objlib;..\netlib;..\occopt;..\occparse</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\ocpp;..\oasm;..\util;..\objlib;..\netlib;..\occopt;..\occparse;..\beLib</AdditionalIncludeDirectories>
       <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
       <LanguageStandard>stdcpp17</LanguageStandard>
     </ClCompile>
@@ -262,7 +267,7 @@
       <PreprocessorDefinitions>WIN32;_DEBUG;_CONSOLE;USE_LONGLONG;x64;TARGET_OS_WINDOWS;BORLAND;MICROSOFT;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_WARNINGS;x64;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
-      <AdditionalIncludeDirectories>..\ocpp;..\oasm;..\util;..\objlib;..\netlib;..\occopt;..\occparse</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\ocpp;..\oasm;..\util;..\objlib;..\netlib;..\occopt;..\occparse;..\beLib</AdditionalIncludeDirectories>
       <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
       <LanguageStandard>stdcpp17</LanguageStandard>
       <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
@@ -284,7 +289,7 @@
       <PreprocessorDefinitions>WIN32;USE_LONGLONG;NDEBUG;_CONSOLE;TARGET_OS_WINDOWS;%(PreprocessorDefinitions)WIN32;NDEBUG;_CONSOLE;USE_LONGLONG;x64;BORLAND;MICROSOFT;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_WARNINGS;x64;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
-      <AdditionalIncludeDirectories>..\ocpp;..\oasm;..\util;..\objlib;..\netlib;..\occopt;..\occparse</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\ocpp;..\oasm;..\util;..\objlib;..\netlib;..\occopt;..\occparse;..\beLib</AdditionalIncludeDirectories>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
       <LanguageStandard>stdcpp17</LanguageStandard>
     </ClCompile>
@@ -307,7 +312,7 @@
       <PreprocessorDefinitions>x64;NDEBUG;_CONSOLE;USE_LONGLONG;BORLAND;MICROSOFT;TARGET_OS_WINDOWS;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
-      <AdditionalIncludeDirectories>..\ocpp;..\oasm;..\util;..\objlib;..\netlib;..\occopt;..\occparse</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\ocpp;..\oasm;..\util;..\objlib;..\netlib;..\occopt;..\occparse;..\beLib</AdditionalIncludeDirectories>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
       <LanguageStandard>stdcpp17</LanguageStandard>
     </ClCompile>

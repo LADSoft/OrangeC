@@ -26,21 +26,17 @@
 #include <cstdio>
 #include <malloc.h>
 #include <cstring>
-#include "ioptimizer.h"
 #include "beinterfdefs.h"
-#include "config.h"
 #include "iblock.h"
-#include "OptUtils.h"
-#include "iloop.h"
 #include "ilive.h"
 #include "ildata.h"
 #include "memory.h"
 #include "iconfl.h"
-#include "ilocal.h"
-#include "ialias.h"
-#include "optmodules.h"
+#include "idefines.h"
+#include "itemp.h"
 #include <stack>
-#include "optmain.h"
+#include "iloop.h"
+#include "ipeep.h"
 /* Single static assignment algorithms, see robert morgan, building an optimizing compiler
  * This isn't too intelligent as it makes a new name for each instance of an assignment,
  * remembering the old name so it can convert back for GCSE.  I gather one would
@@ -510,7 +506,6 @@ void TranslateToSSA()
             blockArray[i]->visiteddfst = false;
     std::vector<std::stack<int>> renameStack(tempCount + 2000);
     renameToPhi(renameStack, blockArray[0]);
-    AliasRundown();
 }
 
 static void findCopies(std::unordered_set<int>& copies, bool all)

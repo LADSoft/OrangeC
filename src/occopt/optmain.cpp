@@ -58,12 +58,14 @@
 #include "igcse.h"
 #include "iloop.h"
 #include "localprotect.h"
-
+#include "stackalloc.h"
 #include "newoperator.h"
+#include "itemp.h"
+#include "iflowgraph.h"
+#include "idefines.h"
+#include "idom.h"
 
 int noStackTrace;
-
-Optimizer::SimpleSymbol* currentFunction;
 namespace Parser
 {
 void IncrementQuadCount() {}
@@ -225,6 +227,7 @@ void CreateTempsAndBlocks(FunctionData* fd)
 
 void Optimize(SimpleSymbol* funcsp)
 {
+    flowInit();
     // printf("optimization start\n");
     weed_goto();
 
@@ -281,7 +284,7 @@ void Optimize(SimpleSymbol* funcsp)
      */
     Prealloc(1);
     TranslateFromSSA(!(chosenAssembler->arch->denyopts & DO_NOREGALLOC));
-    peep_icode(false); /* peephole optimizations at the ICODE level */
+    peep_icode(false, dontOptimizeFunction); /* peephole optimizations at the ICODE level */
     RemoveCriticalThunks();
     removeDead(blockArray[0]); /* remove dead blocks */
     /* now do the actual allocation */
@@ -296,7 +299,7 @@ void Optimize(SimpleSymbol* funcsp)
     {
         RewriteForPinning();
     }
-    peep_icode(true); /* we do branche opts last to not interfere with other opts */
+    peep_icode(true, dontOptimizeFunction); /* we do branche opts last to not interfere with other opts */
 }
 
 void ProcessFunction(FunctionData* fd)

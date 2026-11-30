@@ -25,30 +25,10 @@
 
 #pragma once
 
-void regInit(void);
+#include "iblock.h"
 namespace Optimizer
 {
-extern int maxAddr;
-extern int lc_maxauto;
-extern int noStackFrame;
-extern std::vector<char> colors;
-extern std::vector<bool> precolored;
 
-typedef struct _spill_
-{
-    struct _spill_* next;
-    IMODE* imode;
-    LIST* uses;
-} SPILL;
-
-void alloc_init(void);
-void AllocateStackSpace(int begin);
-void FillInPrologue(QUAD* head, SimpleSymbol* funcsp);
-int SqueezeChange(int temp, int t, int delta);
-void SqueezeInit(void);
-void Precolor(bool optimized);
-void RearrangePrecolors(void);
-void Fastcallcolor(void);
-void retemp(void);
-void AllocateRegisters(QUAD* head);
+void removeDeadBlocks(std::unordered_set<int>& brs, Block* back, Block* b);
+void removeDeadBlock(Block* b);
 }  // namespace Optimizer

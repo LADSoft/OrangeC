@@ -29,6 +29,8 @@
 #include <map>
 #include <stack>
 #include <deque>
+#include "iblock.h"
+
 #define CT_NONE 0
 #define CT_CONS 1
 #define CT_DEST 2

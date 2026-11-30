@@ -31,23 +31,19 @@
 #include <cstdio>
 #include <cstdlib>
 #include <unordered_set>
-#include "ioptimizer.h"
 #include "beinterfdefs.h"
-#include "config.h"
 #include "iblock.h"
-#include "ildata.h"
-#include "iflow.h"
-#include "OptUtils.h"
-
+#include "itemp.h"
 #include "memory.h"
 #include "ilive.h"
-#include "optmodules.h"
-#include "optmain.h"
-#include "iinvar.h"
-#include "ilocal.h"
+#include "iflowgraph.h"
+#include "ipeep.h"
+#include "idefines.h"
+#include "ildata.h"
 
 namespace Optimizer
 {
+extern ARCH_ASM* chosenAssembler;
 
 void peepini(void) {}
 
@@ -911,7 +907,7 @@ static void PeepStructuredBit(QUAD* head)
     }
 }
 
-static bool peep(std::unordered_set<int>& occursInAbnormal, Block* b, bool branches)
+static bool peep(std::unordered_set<int>& occursInAbnormal, Block* b, bool branches, bool dontOptimizeFunction)
 /*
  * ICODE peep main routine
  */
@@ -1020,7 +1016,7 @@ static void scan_abnormal(std::unordered_set<int>& occursInAbnormal)
         }
     }
 }
-void peep_icode(bool branches)
+void peep_icode(bool branches, bool dontOptimizeFunction)
 {
     int i;
     bool changed;
@@ -1036,7 +1032,7 @@ void peep_icode(bool branches)
         changed = false;
         for (i = 0; i < blockCount; i++)
             if (blockArray[i])
-                changed |= peep(occursInAbnormal, blockArray[i], branches);
+                changed |= peep(occursInAbnormal, blockArray[i], branches, dontOptimizeFunction);
     } while (changed);
 }
 }  // namespace Optimizer

@@ -38,7 +38,9 @@
 #include "ireshape.h"
 #include "Utils.h"
 #include "issa.h"
-
+#include "itemp.h"
+#include "iflowgraph.h"
+#include "idefines.h"
 #include <unordered_map>
 #include <list>
 #include "FNV_hash.h"

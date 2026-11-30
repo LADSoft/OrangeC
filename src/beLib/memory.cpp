@@ -23,12 +23,12 @@
  *
  */
 
-#include "ctypes.h"
 #include "Utils.h"
 #include <map>
 #include "memory.h"
+
 #ifdef TARGET_OS_WINDOWS
-#    include <Windows.h>
+#include "windows.h"
 #endif
 
 namespace Parser

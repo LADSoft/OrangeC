@@ -37,7 +37,7 @@
 #include "config.h"
 #include "ildata.h"
 #include "optmodules.h"
-
+#include "ipeep.h"
 namespace Optimizer
 {
 static char help_text[] =

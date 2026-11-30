@@ -39,15 +39,14 @@
 #include "Utils.h"
 #include <unordered_set>
 #include <algorithm>
-
+#include "iflowgraph.h"
+#include "igen.h"
+#include "itemp.h"
 namespace Optimizer
 {
-std::map<Optimizer::IMODE*, Optimizer::IMODE*> loadHash;
+std::map<IMODE*, IMODE*> loadHash;
 std::unordered_map<CASTTEMP*, IMODE*, OrangeC::Utils::fnv1a32_binary<sizeof(CASTTEMP)>, OrangeC::Utils::bin_eql<sizeof(CASTTEMP)>>
     castHash;
-int tempCount;
-
-static std::map<long long, std::map<int, IMODE*>> immediate_cache;
 static unsigned long long shifts[sizeof(long long) * 8];
 
 void constoptinit(void)
@@ -55,247 +54,20 @@ void constoptinit(void)
     int i;
     for (i = 0; i < sizeof(long long) * 8; i++)
         shifts[i] = ((unsigned long long)1) << i;
-    immediate_cache.clear();
-}
-
-int sizeFromISZ(int isz)
-{
-    ARCH_SIZING* p = Optimizer::chosenAssembler->arch->type_sizes;
-    switch (isz)
-    {
-        case ISZ_U16:
-            return 2;
-        case ISZ_U32:
-            return 4;
-        case ISZ_BIT:
-            return 0;
-        case ISZ_UCHAR:
-        case -ISZ_UCHAR:
-            return p->a_char;
-        case ISZ_BOOLEAN:
-            return p->a_bool;
-        case ISZ_USHORT:
-        case -ISZ_USHORT:
-            return p->a_short;
-        case ISZ_WCHAR:
-            return p->a_wchar_t;
-        case ISZ_ULONG:
-        case -ISZ_ULONG:
-            return p->a_long;
-        case ISZ_ULONGLONG:
-        case -ISZ_ULONGLONG:
-            return p->a_longlong;
-        case ISZ_UINT:
-        case -ISZ_UINT:
-        case ISZ_UNATIVE:
-        case -ISZ_UNATIVE:
-            return p->a_int;
-            /*        case ISZ_ENUM:*/
-            /*            return p->a_enum;*/
-        case ISZ_ADDR:
-        case ISZ_STRING:
-        case ISZ_OBJECT:
-            return p->a_addr;
-        case ISZ_SEG:
-            return p->a_farseg;
-        case ISZ_FARPTR:
-            return p->a_farptr;
-        case ISZ_FLOAT:
-        case ISZ_IFLOAT:
-            return p->a_float;
-        case ISZ_DOUBLE:
-        case ISZ_IDOUBLE:
-            return p->a_double;
-        case ISZ_LDOUBLE:
-        case ISZ_ILDOUBLE:
-            return p->a_longdouble;
-        case ISZ_CFLOAT:
-            return (p->a_float + p->a_fcomplexpad) * 2;
-        case ISZ_CDOUBLE:
-            return (p->a_double + p->a_rcomplexpad) * 2;
-        case ISZ_CLDOUBLE:
-            return (p->a_longdouble + p->a_lrcomplexpad) * 2;
-        default:
-            return 1;
-    }
-}
-int alignFromISZ(int isz)
-{
-    ARCH_SIZING* p = Optimizer::chosenAssembler->arch->type_align;
-    switch (isz)
-    {
-        case ISZ_U16:
-            return 2;
-        case ISZ_U32:
-            return 4;
-        case ISZ_BIT:
-            return 0;
-        case ISZ_UCHAR:
-        case -ISZ_UCHAR:
-            return p->a_char;
-        case ISZ_BOOLEAN:
-            return p->a_bool;
-        case ISZ_USHORT:
-        case -ISZ_USHORT:
-            return p->a_short;
-        case ISZ_WCHAR:
-            return p->a_wchar_t;
-        case ISZ_ULONG:
-        case -ISZ_ULONG:
-            return p->a_long;
-        case ISZ_ULONGLONG:
-        case -ISZ_ULONGLONG:
-            return p->a_longlong;
-        case ISZ_UINT:
-        case -ISZ_UINT:
-        case ISZ_UNATIVE:
-        case -ISZ_UNATIVE:
-            return p->a_int;
-            /*        case ISZ_ENUM:*/
-            /*            return p->a_enum;*/
-        case ISZ_ADDR:
-        case ISZ_STRING:
-        case ISZ_OBJECT:
-            return p->a_addr;
-        case ISZ_SEG:
-            return p->a_farseg;
-        case ISZ_FARPTR:
-            return p->a_farptr;
-        case ISZ_FLOAT:
-        case ISZ_IFLOAT:
-            return p->a_float;
-        case ISZ_DOUBLE:
-        case ISZ_IDOUBLE:
-            return p->a_double;
-        case ISZ_LDOUBLE:
-        case ISZ_ILDOUBLE:
-            return p->a_longdouble;
-        case ISZ_CFLOAT:
-            return (p->a_float + p->a_fcomplexpad) * 2;
-        case ISZ_CDOUBLE:
-            return (p->a_double + p->a_rcomplexpad) * 2;
-        case ISZ_CLDOUBLE:
-            return (p->a_longdouble + p->a_lrcomplexpad) * 2;
-        default:
-            return 1;
-    }
-}
-int needsAtomicLockFromISZ(int isz)
-{
-    ARCH_SIZING* p = Optimizer::chosenAssembler->arch->type_needsLock;
-    switch (isz)
-    {
-        case ISZ_U16:
-            return 0;
-        case ISZ_U32:
-            return 0;
-        case ISZ_BIT:
-            return 0;
-        case ISZ_UCHAR:
-        case -ISZ_UCHAR:
-            return p->a_char;
-        case ISZ_BOOLEAN:
-            return p->a_bool;
-        case ISZ_USHORT:
-        case -ISZ_USHORT:
-            return p->a_short;
-        case ISZ_WCHAR:
-            return p->a_wchar_t;
-        case ISZ_ULONG:
-        case -ISZ_ULONG:
-            return p->a_long;
-        case ISZ_ULONGLONG:
-        case -ISZ_ULONGLONG:
-            return p->a_longlong;
-        case ISZ_UINT:
-        case -ISZ_UINT:
-        case ISZ_UNATIVE:
-        case -ISZ_UNATIVE:
-            return p->a_int;
-            /*        case ISZ_ENUM:*/
-            /*            return p->a_enum;*/
-        case ISZ_ADDR:
-        case ISZ_STRING:
-        case ISZ_OBJECT:
-            return p->a_addr;
-        case ISZ_SEG:
-            return p->a_farseg;
-        case ISZ_FARPTR:
-            return p->a_farptr;
-        case ISZ_FLOAT:
-        case ISZ_IFLOAT:
-            return p->a_float;
-        case ISZ_DOUBLE:
-        case ISZ_IDOUBLE:
-            return p->a_double;
-        case ISZ_LDOUBLE:
-        case ISZ_ILDOUBLE:
-            return p->a_longdouble;
-        case ISZ_CFLOAT:
-            return 1;
-        case ISZ_CDOUBLE:
-            return 1;
-        case ISZ_CLDOUBLE:
-            return 1;
-        default:
-            return 1;
-    }
 }
 
 /*-------------------------------------------------------------------------*/
-Optimizer::SimpleSymbol* varsp(Optimizer::SimpleExpression* node)
-{
-    if (!node)
-        return 0;
-    switch (node->type)
-    {
-        case Optimizer::se_auto:
-        case Optimizer::se_pc:
-        case Optimizer::se_global:
-        case Optimizer::se_tempref:
-        case Optimizer::se_threadlocal:
-            return node->sp;
-        default:
-            return 0;
-    }
-}
 
-Optimizer::IMODE* make_immed(int size, long long i)
+IMODE* make_fimmed(int size, FPF f)
 /*
  *      make a node to reference an immediate value i.
  */
 
 {
-    // i tried using multimap here, but, MSVC and OCC have problems using long long as a multimap index...
-    // g++ and clang (and apparently older versiosn of msvc) get it right but it confuses the builds to have differences in this
-    // behavior...
-    auto ap = immediate_cache[i][size];
-    if (ap)
-    {
-        return ap;
-    }
-    ap = Allocate<Optimizer::IMODE>();
+    IMODE* ap = Allocate<IMODE>();
     ap->mode = i_immed;
-    ap->offset = Allocate<Optimizer::SimpleExpression>();
-    ap->offset->type = Optimizer::se_i;
-    ap->offset->i = i;
-    ap->size = size;
-    immediate_cache[i][size] = ap;
-    return ap;
-}
-
-/*-------------------------------------------------------------------------*/
-
-Optimizer::IMODE* make_fimmed(int size, FPF f)
-/*
- *      make a node to reference an immediate value i.
- */
-
-{
-    Optimizer::IMODE* ap = Allocate<Optimizer::IMODE>();
-    ap->mode = i_immed;
-    ap->offset = Allocate<Optimizer::SimpleExpression>();
-    ap->offset->type = Optimizer::se_f;
+    ap->offset = Allocate<SimpleExpression>();
+    ap->offset->type = se_f;
     ap->offset->f = f;
     ap->offset->sizeFromType = size;
     ap->size = size;
@@ -304,85 +76,44 @@ Optimizer::IMODE* make_fimmed(int size, FPF f)
 
 /*-------------------------------------------------------------------------*/
 
-Optimizer::IMODE* make_parmadj(long i)
+IMODE* make_parmadj(long i)
 /*
  *			make a direct immediate, e.g. for parmadj
  */
 {
-    Optimizer::IMODE* ap = Allocate<Optimizer::IMODE>();
+    IMODE* ap = Allocate<IMODE>();
     ap->mode = i_immed;
-    ap->offset = Allocate<Optimizer::SimpleExpression>();
-    ap->offset->type = Optimizer::se_i;
+    ap->offset = Allocate<SimpleExpression>();
+    ap->offset->type = se_i;
     ap->offset->i = i;
     return ap;
 }
 
-/*-------------------------------------------------------------------------*/
-
-Optimizer::SimpleExpression* tempenode(void)
-{
-    Optimizer::SimpleSymbol* sym;
-    char buf[256];
-    sym = Allocate<Optimizer::SimpleSymbol>();
-    sym->storage_class = scc_temp;
-    my_sprintf(buf, "$$t%d", tempCount);
-    sym->name = sym->outputName = litlate(buf);
-    sym->i = tempCount++;
-    Optimizer::SimpleExpression* rv = Allocate<Optimizer::SimpleExpression>();
-    rv->type = Optimizer::se_tempref;
-    rv->sp = sym;
-    return rv;
-}
-Optimizer::IMODE* tempreg(int size, int mode)
-/*
- * create a temporary register
- */
-{
-    Optimizer::IMODE* ap;
-    ap = Allocate<Optimizer::IMODE>();
-    ap->offset = tempenode();
-    ap->offset->sp->tp = Allocate<Optimizer::SimpleType>();
-    ap->offset->sp->tp->type = st_i;
-    ap->offset->sp->tp->size = sizeFromISZ(size);
-    ap->size = size;
-    if (mode)
-    {
-        ap->mode = i_immed;
-        ap->offset->sp->imaddress = ap;
-    }
-    else
-    {
-        ap->mode = i_direct;
-        ap->offset->sp->imvalue = ap;
-    }
-    return ap;
-}
-
-Optimizer::IMODE* GetLoadTemp(Optimizer::IMODE* dest)
+IMODE* GetLoadTemp(IMODE* dest)
 {
     auto it = loadHash.find(dest);
     if (it != loadHash.end())
         return it->second;
     return nullptr;
 }
-Optimizer::IMODE* LookupStoreTemp(Optimizer::IMODE* dest, Optimizer::IMODE* src) { return src; }
-Optimizer::IMODE* LookupLoadTemp(Optimizer::IMODE* dest, Optimizer::IMODE* source)
+IMODE* LookupStoreTemp(IMODE* dest, IMODE* src) { return src; }
+IMODE* LookupLoadTemp(IMODE* dest, IMODE* source)
 {
     (void)dest;
 
-    if (Optimizer::chosenAssembler->arch->denyopts & DO_UNIQUEIND)
+    if (chosenAssembler->arch->denyopts & DO_UNIQUEIND)
     {
         return tempreg(source->size, 0);
     }
-    if ((source->mode != i_immed) && (source->offset->type != Optimizer::se_tempref || source->mode == i_ind))
+    if ((source->mode != i_immed) && (source->offset->type != se_tempref || source->mode == i_ind))
     {
-        if (source->bits || (source->size >= ISZ_FLOAT && !Optimizer::chosenAssembler->arch->hasFloatRegs))
+        if (source->bits || (source->size >= ISZ_FLOAT && !chosenAssembler->arch->hasFloatRegs))
         {
             source = tempreg(source->size, false);
         }
         else
         {
-            Optimizer::IMODE* found = GetLoadTemp(source);
+            IMODE* found = GetLoadTemp(source);
             if (!found)
             {
                 found = tempreg(source->size, false);
@@ -396,8 +127,8 @@ Optimizer::IMODE* LookupLoadTemp(Optimizer::IMODE* dest, Optimizer::IMODE* sourc
     }
     return source;
 }
-Optimizer::IMODE* LookupImmedTemp(Optimizer::IMODE* dest, Optimizer::IMODE* source) { return source; }
-Optimizer::IMODE* LookupCastTemp(Optimizer::IMODE* im, int size)
+IMODE* LookupImmedTemp(IMODE* dest, IMODE* source) { return source; }
+IMODE* LookupCastTemp(IMODE* im, int size)
 {
     if (im->mode != i_immed)
     {
@@ -417,30 +148,29 @@ Optimizer::IMODE* LookupCastTemp(Optimizer::IMODE* im, int size)
         return tempreg(size, 0);
     }
 }
-Optimizer::SimpleExpression* simpleExpressionNode(enum Optimizer::se_type type, Optimizer::SimpleExpression* left,
-                                                  Optimizer::SimpleExpression* right)
+SimpleExpression* simpleExpressionNode(enum se_type type, SimpleExpression* left, SimpleExpression* right)
 {
-    Optimizer::SimpleExpression* rv = Allocate<Optimizer::SimpleExpression>();
+    SimpleExpression* rv = Allocate<SimpleExpression>();
     rv->type = type;
     rv->left = left;
     rv->right = right;
     return rv;
 }
-Optimizer::SimpleExpression* simpleIntNode(enum Optimizer::se_type type, unsigned long long i)
+SimpleExpression* simpleIntNode(enum se_type type, unsigned long long i)
 {
-    Optimizer::SimpleExpression* rv = Allocate<Optimizer::SimpleExpression>();
+    SimpleExpression* rv = Allocate<SimpleExpression>();
     rv->type = type;
     rv->i = i;
     return rv;
 }
-Optimizer::IMODE* indnode(Optimizer::IMODE* ap1, int size)
+IMODE* indnode(IMODE* ap1, int size)
 /*
  * copy the address mode and change it to an indirect type
  *
  */
 {
-    Optimizer::IMODE* ap = nullptr;
-    Optimizer::SimpleSymbol* sym;
+    IMODE* ap = nullptr;
+    SimpleSymbol* sym;
     if (ap1->mode == i_ind)
     {
         ap = LookupLoadTemp(ap1, ap1);
@@ -452,7 +182,7 @@ Optimizer::IMODE* indnode(Optimizer::IMODE* ap1, int size)
     }
     if (ap1->bits)
     {
-        Optimizer::IMODE* ap2 = Allocate<Optimizer::IMODE>();
+        IMODE* ap2 = Allocate<IMODE>();
         *ap2 = *ap1;
 
         if (ap1->mode == i_immed)
@@ -467,11 +197,11 @@ Optimizer::IMODE* indnode(Optimizer::IMODE* ap1, int size)
         ap2->size = size;
         return ap2;
     }
-    if (Optimizer::chosenAssembler->arch->denyopts & DO_UNIQUEIND)
+    if (chosenAssembler->arch->denyopts & DO_UNIQUEIND)
     {
-        Optimizer::IMODE* ap2 = tempreg(ap1->size, 0);
+        IMODE* ap2 = tempreg(ap1->size, 0);
         gen_icode(i_assn, ap2, ap1, nullptr);
-        ap1 = Allocate<Optimizer::IMODE>();
+        ap1 = Allocate<IMODE>();
         *ap1 = *ap2;
         ap1->mode = i_ind;
         ap1->ptrsize = ap1->size;
@@ -486,7 +216,7 @@ Optimizer::IMODE* indnode(Optimizer::IMODE* ap1, int size)
     }
     else
     {
-        Optimizer::IMODELIST* iml = nullptr;
+        IMODELIST* iml = nullptr;
         if (sym)
         {
             switch (sym->storage_class)
@@ -497,7 +227,7 @@ Optimizer::IMODE* indnode(Optimizer::IMODE* ap1, int size)
                 case scc_localstatic:
                 case scc_static:
                 case scc_external: {
-                    Optimizer::IMODE* im = LookupLoadTemp(ap1, ap1);
+                    IMODE* im = LookupLoadTemp(ap1, ap1);
                     if (im != ap1)
                         gen_icode(i_assn, im, ap1, nullptr);
                     ap1 = im;
@@ -522,15 +252,15 @@ Optimizer::IMODE* indnode(Optimizer::IMODE* ap1, int size)
         {
             if (sym)
             {
-                Optimizer::SimpleExpression* node1 = ap1->offset;
-                ap = Allocate<Optimizer::IMODE>();
+                SimpleExpression* node1 = ap1->offset;
+                ap = Allocate<IMODE>();
                 *ap = *ap1;
                 ap->offset = node1;
                 ap->retval = false;
             }
             else
             {
-                ap = Allocate<Optimizer::IMODE>();
+                ap = Allocate<IMODE>();
                 *ap = *ap1;
                 ap->retval = false;
             }
@@ -552,8 +282,8 @@ Optimizer::IMODE* indnode(Optimizer::IMODE* ap1, int size)
                 ap->mode = i_ind;
                 if (sym)
                 {
-                    Optimizer::IMODELIST* iml;
-                    iml = Allocate<Optimizer::IMODELIST>();
+                    IMODELIST* iml;
+                    iml = Allocate<IMODELIST>();
                     iml->next = sym->imind;
                     sym->imind = iml;
                     iml->im = ap;
@@ -568,7 +298,7 @@ int pwrof2(long long i)
  *      return which power of two i is or -1.
  */
 {
-    if (Optimizer::chosenAssembler->arch->denyopts & DO_NOMULTOSHIFT)
+    if (chosenAssembler->arch->denyopts & DO_NOMULTOSHIFT)
         return -1;
     if (i > 1)
     {
@@ -606,125 +336,4 @@ long long mod_mask(int i)
     return shifts[i] - 1;
 }
 
-static void write_llong(char* dest, int len, unsigned long long val)
-{
-    char obuf[256], *p = obuf + sizeof(obuf);
-    *--p = 0;
-    if (val)
-    {
-        while (val)
-        {
-            unsigned aa = val % 10;
-            *--p = '0' + aa;
-            val = val / 10;
-        }
-    }
-    else
-    {
-        *--p = '0';
-    }
-    Utils::StrCat(dest, len, p);
-}
-static void write_int(char* dest, int len, unsigned val)
-{
-    char obuf[256], *p = obuf + sizeof(obuf);
-    *--p = 0;
-    if (val)
-    {
-        while (val)
-        {
-            unsigned aa = val % 10;
-            *--p = '0' + aa;
-            val = val / 10;
-        }
-    }
-    else
-    {
-        *--p = '0';
-    }
-    Utils::StrCat(dest, len, p);
-}
-void my_sprintf(char* dest, int len, const char* fmt, ...)
-{
-    const char* in = fmt;
-    if (len <= 0)
-        return;
-    dest[0] = '\0';
-    va_list aa;
-    va_start(aa, fmt);
-    while (*fmt)
-    {
-        const char* q = strchr(fmt, '%');
-        if (!q)
-            q = fmt + strlen(fmt);
-        int l = strlen(dest);
-        while (fmt < q && len - l > 1)
-        {
-            dest[l++] = *fmt++;
-        }
-        dest[l] = '\0';
-        if (*fmt)
-        {
-            fmt++;
-            switch (*fmt++)
-            {
-                unsigned long long val;
-                unsigned val1;
-                char* str;
-                case 'l':
-                    fmt++;
-                    if (*fmt == 'l')
-                    {
-                        // long long
-                        fmt++;
-                        if (*fmt == 'd' || *fmt == 'u')
-                            fmt++;
-                        val = va_arg(aa, unsigned long long);
-                        write_llong(dest, len, val);
-                        break;
-                    }
-                    if (*fmt == 'd' || *fmt == 'u')
-                        fmt++;
-                    val1 = va_arg(aa, unsigned);
-                    write_int(dest, len, val1);
-                    break;
-                case 'd':
-                case 'u':
-                    val1 = va_arg(aa, unsigned);
-                    write_int(dest, len, val1);
-                    break;
-                case 'c':
-                    val1 = va_arg(aa, unsigned);
-                    l = strlen(dest);
-                    if (len - l >= 2)
-                    {
-
-                        dest[l++] = val1;
-                        dest[l] = '\0';
-                    }
-                    break;
-                case 's':
-                    str = va_arg(aa, char*);
-                    Utils::StrCat(dest, len, str);
-                    break;
-                default:
-                    fmt++;
-                    break;
-            }
-        }
-    }
-    va_end(aa);
-}
-
-void cacheTempSymbol(Optimizer::SimpleSymbol* sym)
-{
-    if (sym->anonymous && sym->storage_class != scc_parameter)
-    {
-        if (sym->allocate && !sym->inAllocTable)
-        {
-            temporarySymbols.push_back(sym);
-            sym->inAllocTable = true;
-        }
-    }
-}
 }  // namespace Optimizer

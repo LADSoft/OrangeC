@@ -24,13 +24,14 @@
  */
 
 #pragma once
+
 namespace Optimizer
 {
-extern SimpleBitSet globalVars;
-extern std::vector<SimpleBitSet> liveInTemps;
-extern std::vector<SimpleBitSet> liveOutTemps;
+void my_sprintf(char* dest, int len, const char* fmt, ...);
 
-QUAD* beforeJmp(QUAD* I, bool before);
-void removeDead(Block* b);
-void liveVariables(void);
+template <class... T, int n>
+void my_sprintf(char (&dest)[n], const char* fmt, T... args)
+{
+    my_sprintf(dest, n, fmt, args...);
+}
 }  // namespace Optimizer

@@ -32,19 +32,17 @@
 #include <cstdio>
 #include <malloc.h>
 #include <cstring>
-#include "ioptimizer.h"
 #include "beinterfdefs.h"
-#include "config.h"
 #include "iblock.h"
-#include "OptUtils.h"
-#include "ildata.h"
-#include "iflow.h"
 #include "memory.h"
 #include "ilive.h"
-#include "optmain.h"
-
+#include "itemp.h"
+#include "iflowgraph.h"
+#include "ildata.h"
 namespace Optimizer
 {
+    extern ARCH_ASM* chosenAssembler;
+
 SimpleBitSet globalVars;
 std::vector<SimpleBitSet> liveInTemps;
 std::vector<SimpleBitSet> liveOutTemps;

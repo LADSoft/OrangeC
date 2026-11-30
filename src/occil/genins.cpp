@@ -151,9 +151,9 @@ static void iop_tryblock(Optimizer::QUAD* q)
 static void iop_substack(Optimizer::QUAD* q) { asm_stackalloc(q); }
 static void iop_functailstart(Optimizer::QUAD* q)
 {
-    if (currentFunction->tp->btp->type != Optimizer::st_void)
+    if (Optimizer::currentFunction->tp->btp->type != Optimizer::st_void)
     {
-        int r = Optimizer::sizeFromISZ(currentFunction->tp->btp->sizeFromType);
+        int r = Optimizer::sizeFromISZ(Optimizer::currentFunction->tp->btp->sizeFromType);
         if (r < 0)
             r = -r;
         asm_functail(q, true, r);
@@ -161,9 +161,9 @@ static void iop_functailstart(Optimizer::QUAD* q)
 }
 static void iop_functailend(Optimizer::QUAD* q)
 {
-    if (currentFunction->tp->btp->type != Optimizer::st_void)
+    if (Optimizer::currentFunction->tp->btp->type != Optimizer::st_void)
     {
-        int r = Optimizer::sizeFromISZ(currentFunction->tp->btp->sizeFromType);
+        int r = Optimizer::sizeFromISZ(Optimizer::currentFunction->tp->btp->sizeFromType);
         if (r < 0)
             r = -r;
         asm_functail(q, false, r);

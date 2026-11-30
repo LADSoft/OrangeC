@@ -1,6 +1,6 @@
 /* Software License Agreement
  *
- *     Copyright(C) 1994-2025 David Lindauer, (LADSoft)
+ *     Copyright(C) 1994-2026 David Lindauer, (LADSoft)
  *
  *     This file is part of the Orange C Compiler package.
  *
@@ -28,6 +28,7 @@
 #include "ildata.h"
 #include "config.h"
 #include "Utils.h"
+#include "ipeep.h"
 namespace Optimizer
 {
 struct OptimizerParam

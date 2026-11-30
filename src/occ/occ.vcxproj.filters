@@ -30,7 +30,7 @@
     <ClInclude Include="gen.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="igen.h">
+    <ClInclude Include="genins.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="InstructionParser2.h">
@@ -57,6 +57,12 @@
     <ClInclude Include="x86regs.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="..\occopt\igen.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\occopt\ilcse.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="beIntrins.cpp">
@@ -68,7 +74,7 @@
     <ClCompile Include="gen.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="igen.cpp">
+    <ClCompile Include="genins.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="InstructionParser.cpp">
@@ -167,9 +173,6 @@
     <ClCompile Include="..\occopt\ilunstream.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\occopt\memory.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="..\occopt\OptUtils.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -197,9 +200,6 @@
     <ClCompile Include="..\occopt\output.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\occopt\iblock.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="..\oasm\x64Instructions.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -207,6 +207,12 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="..\ocpp\TokenSettings.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\occopt\igen.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\occopt\ilcse.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>

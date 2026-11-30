@@ -1,6 +1,6 @@
 /* Software License Agreement
  *
- *     Copyright(C) 1994-2025 David Lindauer, (LADSoft)
+ *     Copyright(C) 1994-2026 David Lindauer, (LADSoft)
  *
  *     This file is part of the Orange C Compiler package.
  *
@@ -27,9 +27,5 @@
 
 namespace Optimizer
 {
-void peepini(void);
-void weed_goto(void);
-void KillLabeledGoto(Block* b, QUAD* head);
-void KillJumpover(Block* b, QUAD* head);
-void peep_icode(bool branches);
+void doms_only(bool always);
 }  // namespace Optimizer

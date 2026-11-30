@@ -27,11 +27,7 @@
 #include <malloc.h>
 #include <cstring>
 #include <climits>
-#include "ioptimizer.h"
 #include "beinterfdefs.h"
-#include "ildata.h"
-#include "../occ/winmode.h"
-#include "../occ/be.h"
 #include "Utils.h"
 #include "SharedMemory.h"
 #include <deque>
@@ -39,6 +35,7 @@
 #include <map>
 #include <set>
 #include "ildata.h"
+#include "../occ/be.h"
 namespace Optimizer
 {
 FunctionData* myfd;

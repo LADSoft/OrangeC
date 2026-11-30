@@ -23,12 +23,6 @@
     <ClCompile Include="ialias.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="iblock.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="iconfl.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="iconst.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -44,31 +38,13 @@
     <ClCompile Include="ildata.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="ilive.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="ilocal.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="iloop.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="ilstream.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="ilunstream.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="iout.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="ipeep.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="ipinning.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="irc.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="ireshape.cpp">
@@ -77,16 +53,10 @@
     <ClCompile Include="irewrite.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="issa.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="istren.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="localprotect.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="memory.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="msilprocess.cpp">
@@ -122,20 +92,23 @@
     <ClCompile Include="igcse.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="ioptutil.cpp">
+    <ClCompile Include="OptUtils.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="OptUtils.cpp">
+    <ClCompile Include="ilcse.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="igen.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="ilstream.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="ilunstream.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="beinterfdefs.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="browsedefs.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="config.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -149,12 +122,6 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="ialias.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="iblock.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="iconfl.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="iconst.h">
@@ -172,22 +139,7 @@
     <ClInclude Include="ilazy.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="ildata.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="ilive.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="ilocal.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="iloop.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="ilstream.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="ilunstream.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="iopt.h">
@@ -199,13 +151,7 @@
     <ClInclude Include="iout.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="ipeep.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="ipinning.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="irc.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="ireshape.h">
@@ -214,16 +160,10 @@
     <ClInclude Include="irewrite.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="issa.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="istren.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="localprotect.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="memory.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="optmain.h">
@@ -247,13 +187,19 @@
     <ClInclude Include="igcse.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="ioptutil.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="OptUtils.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="containers.h">
+    <ClInclude Include="ilcse.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="igen.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="ilstream.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="ilunstream.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

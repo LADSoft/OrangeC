@@ -207,6 +207,12 @@
     <ClInclude Include="LexToken.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="..\occopt\ilcse.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\occopt\igen.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="beinterf.cpp">
@@ -413,9 +419,6 @@
     <ClCompile Include="..\ocpp\Token.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\occopt\memory.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="..\occopt\OptUtils.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -423,9 +426,6 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="..\occopt\ifloatconv.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="..\occopt\iblock.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="..\oasm\x64Instructions.cpp">
@@ -507,6 +507,12 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="LexToken.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\occopt\ilcse.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\occopt\igen.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>

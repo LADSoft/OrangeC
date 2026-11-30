@@ -46,6 +46,9 @@
 #include <functional>
 #include <algorithm>
 #include <iterator>
+#include "itemp.h"
+#include "iflowgraph.h"
+#include "idefines.h"
 /* This is a partial implementation of the VLLPA algorithm in
  * Practical and Accurate Low-Level Pointer Analysis
  * Bolei Guo, Matthew J. Bridges, Spyridon Triantafyllis

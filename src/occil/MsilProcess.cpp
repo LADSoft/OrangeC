@@ -1,6 +1,6 @@
 /* Software License Agreement
  *
- *     Copyright(C) 1994-2025 David Lindauer, (LADSoft)
+ *     Copyright(C) 1994-2026 David Lindauer, (LADSoft)
  *
  *     This file is part of the Orange C Compiler package.
  *
@@ -1204,8 +1204,9 @@ void CreateFunction(MethodSignature* sig, Optimizer::SimpleSymbol* sp)
     }
     currentMethod = peLib->AllocateMethod(sig, flags, sp->entrypoint);
     mainContainer->Add(currentMethod);
-    if (!strcmp(sp->name, "main") && currentFunction)
-        if (!currentFunction->parentClass && (!currentFunction->namespaceName || currentFunction->namespaceName[0] == 0))
+    if (!strcmp(sp->name, "main") && Optimizer::currentFunction)
+        if (!Optimizer::currentFunction->parentClass &&
+            (!Optimizer::currentFunction->namespaceName || Optimizer::currentFunction->namespaceName[0] == 0))
             mainSym = currentMethod;
 
     auto hr = sp->syms;

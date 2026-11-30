@@ -40,6 +40,10 @@
 #include "memory.h"
 #include "symfuncs.h"
 #include "gen.h"
+#include "atomic.h"
+#include "iflowgraph.h"
+#include "iblock.h"
+
 #define CONSTS_ONLY
 #include "rtti.h"
 #define MAX_ALIGNS 50
@@ -5179,7 +5183,7 @@ void asm_prologue(Optimizer::QUAD* q) /* function prologue */
         int cnt = 0;
         int mask = 1, compare;
         compare = (unsigned)(beGetIcon(q->dc.left) & ~(FRAME_FLAG_NEEDS_FRAME));
-        if (currentFunction->anyTry)
+        if (Optimizer::currentFunction->anyTry)
             compare |= 0xc8;  // make sure we push everything if this function may have try/catch blocks
         while (mask <= compare)
         {
@@ -5204,7 +5208,7 @@ void asm_epilogue(Optimizer::QUAD* q) /* function epilogue */
         int mask = 0x80, compare;
         int cnt = 7;
         compare = (unsigned)(beGetIcon(q->dc.left) & ~(FRAME_FLAG_NEEDS_FRAME));
-        if (currentFunction->anyTry)
+        if (Optimizer::currentFunction->anyTry)
             compare |= 0xc8;  // make sure we push everything if this function may have try/catch blocks
         while (mask)
         {

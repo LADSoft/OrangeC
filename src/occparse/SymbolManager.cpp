@@ -49,6 +49,7 @@
 #include "initbackend.h"
 #include "types.h"
 #include "SymbolProperties.h"
+#include "iblock.h"
 
 namespace Parser
 {

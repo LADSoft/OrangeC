@@ -8,6 +8,9 @@
   </Configurations>
   <Folder Name="/Compiler/" />
   <Folder Name="/Compiler/Backends/">
+    <Project Path="beLib/beLib.vcxproj" Id="f3ed8b56-9668-41ac-bf9f-9d67dfa34047">
+      <BuildType Solution="sanitizer|*" Project="Release" />
+    </Project>
     <Project Path="occ/occ.vcxproj" Id="fce76643-5237-4199-a752-d95a85bebb39" />
     <Project Path="occil/occil.vcxproj" Id="658e5d2a-cf60-4da7-8cbc-ad91f998822b" />
   </Folder>

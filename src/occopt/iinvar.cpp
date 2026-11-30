@@ -33,7 +33,9 @@
 #include "ilocal.h"
 #include "iloop.h"
 #include "optmain.h"
-
+#include "itemp.h"
+#include "iopt.h"
+#include "idefines.h"
 static int current;
 /* this moving of loop invariant expressions is pretty straightforward.
  * we are in SSA form and we do a depth-first visit of all the blocks

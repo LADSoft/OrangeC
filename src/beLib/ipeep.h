@@ -24,18 +24,25 @@
  */
 
 #pragma once
-#include <unordered_set>
+
+#define ICD_QUITEARLY 0x80000000
+#define ICD_OCP (1 | ICD_QUITEARLY)
+#define ICD_STAYSSA (2 | ICD_QUITEARLY)
+
+#define OPT_BYTECOMPARE 0x10000
+#define OPT_REVERSESTORE 0x20000
+#define OPT_REVERSEPARAM 0x40000
+#define OPT_ARGSTRUCTREF 0x80000
+#define OPT_EXPANDSWITCH 0x100000
+#define OPT_THUNKRETVAL 0x200000
+#define OPT_PUSHADDR 0x400000
+#define OPT_PUSHIMM 0x800000
+
 namespace Optimizer
 {
-extern SimpleVector<FastList<Loop*>> loopContains;
-extern std::vector<TestableList<int>> blocksInLoop;
-extern std::vector<std::list<std::list<int>>> loopInductionSets;
-extern std::vector<Loop*> loopArray;
-extern int loopCount;
-
-void CancelInfinite(int orgBlockCount);
-void RemoveInfiniteThunks(void);
-void BuildLoopTree(void);
-bool isAncestor(Loop* l1, Loop* l2);
-void CalculateInduction(void);
+void peepini(void);
+void weed_goto(void);
+void KillLabeledGoto(Block* b, QUAD* head);
+void KillJumpover(Block* b, QUAD* head);
+void peep_icode(bool branches, bool dontOptimizeFunction);
 }  // namespace Optimizer

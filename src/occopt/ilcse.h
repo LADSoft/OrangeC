@@ -33,46 +33,16 @@ void IncrementQuadCount();  // defined in the frontend and in optmain.cpp
 };
 namespace Optimizer
 {
-extern std::vector<QUAD*> InstructionDefinesSsa;
-extern SimpleVector<FastList<QUAD*>> InstructionUsesSsa;
-extern std::vector<Block*> BlockDefinesSsa;
-extern std::vector<TempInfo*> tempInfo;
-extern std::vector<Block*> blockArray;
-
-extern QUAD *intermed_head, *intermed_tail;
-extern int blockCount;
 extern std::unordered_map<QUAD*, QUAD*, OrangeC::Utils::fnv1a32_binary<DAGCOMPARE>, OrangeC::Utils::bin_eql<DAGCOMPARE>> ins_hash;
 extern std::unordered_map<IMODE**, QUAD*, OrangeC::Utils::fnv1a32_binary<sizeof(IMODE*)>, OrangeC::Utils::bin_eql<sizeof(IMODE*)>>
     name_hash;
 
-extern Block* currentBlock;
+Optimizer::QUAD* add_dag(Optimizer::QUAD* newQuad);
 
-void gen_nodag(enum i_ops op, IMODE* res, IMODE* left, IMODE* right);
-int equalimode(IMODE* ap1, IMODE* ap2);
-void add_intermed(QUAD* newQuad);
 IMODE* liveout2(QUAD* q);
 QUAD* liveout(QUAD* node);
 int ToQuadConst(IMODE** im);
 bool usesAddress(IMODE* im);
 void flush_dag(bool leaveAddresses = false);
 void dag_rundown(void);
-Block* NewBlock(void);
-void addblock(int val);
-void gen_label(int labno);
-QUAD* gen_icode_with_conflict(enum i_ops op, IMODE* res, IMODE* left, IMODE* right, bool conflicting, bool atomic = false);
-QUAD* gen_icode(enum i_ops op, IMODE* res, IMODE* left, IMODE* right);
-QUAD* gen_icode_with_atomic(enum i_ops op, IMODE* res, IMODE* left, IMODE* right);
-void gen_iiconst(IMODE* res, long long val);
-void gen_ifconst(IMODE* res, FPF val);
-void gen_igoto(enum i_ops op, long label);
-void gen_data(int val);
-void gen_icgoto(enum i_ops op, long label, IMODE* left, IMODE* right);
-QUAD* gen_igosub(enum i_ops op, IMODE* left);
-void gen_icode2(enum i_ops op, IMODE* res, IMODE* left, IMODE* right, int label);
-void gen_line(LINEDATA* data);
-void gen_nodag(enum i_ops op, IMODE* res, IMODE* left, IMODE* right);
-void RemoveFromUses(QUAD* ins, int tnum);
-void InsertUses(QUAD* ins, int tnum);
-void RemoveInstruction(QUAD* ins);
-void InsertInstruction(QUAD* before, QUAD* ins);
 }  // namespace Optimizer

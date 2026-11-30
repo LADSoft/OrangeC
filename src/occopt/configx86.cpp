@@ -37,6 +37,7 @@
 #include "config.h"
 #include "irc.h"
 #include "optmodules.h"
+#include "ipeep.h"
 
 extern int noStackFrame;
 namespace Optimizer

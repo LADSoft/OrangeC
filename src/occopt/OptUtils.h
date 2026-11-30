@@ -27,6 +27,8 @@
 
 #include <map>
 #include "FNV_hash.h"
+#include "iblock.h"
+#include "ioptimizer.h"
 namespace Optimizer
 {
 extern std::map<IMODE*, IMODE*> loadHash;

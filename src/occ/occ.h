@@ -26,7 +26,6 @@
 #pragma once
 
 void diag(const char*, ...);
-extern Optimizer::SimpleSymbol* currentFunction;
 void regInit(void);
 
 namespace Optimizer

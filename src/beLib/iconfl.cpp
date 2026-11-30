@@ -28,20 +28,21 @@
 #include <cstring>
 #include <climits>
 #include <unordered_map>
-#include "ioptimizer.h"
 #include "beinterfdefs.h"
-#include "config.h"
 #include "iblock.h"
-#include "OptUtils.h"
+#include "itemp.h"
 #include "irc.h"
-#include "optmain.h"
 #include "memory.h"
 #include "iconfl.h"
+#include "ilive.h"
+#include "stackalloc.h"
+
 #include <functional>
 #include <algorithm>
-#include <ilive.h>
 namespace Optimizer
 {
+extern void InternalConflict(QUAD* head);
+
 static std::unordered_map<int, std::set<int>> conflicts;
 
 void conflictini(void) { ResetConflict(); }

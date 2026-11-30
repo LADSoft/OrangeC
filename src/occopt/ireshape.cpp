@@ -38,7 +38,9 @@
 #include "ilocal.h"
 #include "ilive.h"
 #include "FNV_hash.h"
-
+#include "itemp.h"
+#include "iflowgraph.h"
+#include "idefines.h"
 /* reshaping and loop induction strength reduction */
 
 namespace Optimizer
@@ -129,25 +131,6 @@ static bool usedThisLoop(Block* b, int tnum)
     return false;
 }
 static bool inductionThisLoop(Block* b, int tnum) { return tempInfo[tnum]->inductionLoop && variantThisLoop(b, tnum); }
-bool matchesop(enum i_ops one, enum i_ops two)
-{
-    if (one == two)
-        return true;
-    switch (one)
-    {
-        case i_neg:
-            return two == i_add || two == i_sub || two == i_mul;
-        case i_not:
-        case i_add:
-        case i_sub:
-            return two == i_add || two == i_sub;
-        case i_mul:
-        case i_lsl:
-            return two == i_mul || two == i_lsl;
-        default:
-            return false;
-    }
-}
 static ReshapeList* InsertExpression(std::unordered_map<int, std::shared_ptr<ReshapeList>>& reshapes, IMODE* im,
                                      ReshapeExpression& expr, QUAD* ins, int rfFlags)
 {

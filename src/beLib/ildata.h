@@ -25,13 +25,13 @@
 
 #pragma once
 
-#include "ioptimizer.h"
 #include "beinterfdefs.h"
-#include "../occ/winmode.h"
+#include "iblock.h"
 #include <deque>
 #include <map>
 #include <set>
-
+#include "memory.h"
+#include "browsedefs.h"
 namespace Optimizer
 {
 enum VirtualType

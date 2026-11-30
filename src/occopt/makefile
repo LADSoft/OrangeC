@@ -26,9 +26,9 @@ include ../pathext2.mak
 
 NAME=occopt
 MAIN_FILE=optmain.cpp
-INCLUDES=..$(PATHEXT2)util ..$(PATHEXT2)ocpp ..$(PATHEXT2)occ ..$(PATHEXT2)objlib ..$(PATHEXT2)oasm ..$(PATHEXT2)occopt
+INCLUDES=..$(PATHEXT2)util ..$(PATHEXT2)ocpp ..$(PATHEXT2)occ ..$(PATHEXT2)objlib ..$(PATHEXT2)oasm ..$(PATHEXT2)occopt ..$(PATHEXT2)beLib
 CPP_DEPENDENCIES=$(wildcard *.cpp)
-LIB_DEPENDENCIES=util ocpplib objlib
+LIB_DEPENDENCIES=beLib util ocpplib objlib
 DEFINES=x64 USE_LONGLONG
 H_FILES=$(wildcard *.h)
 

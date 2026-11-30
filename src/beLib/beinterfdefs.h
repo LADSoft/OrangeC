@@ -25,8 +25,8 @@
 
 #pragma once
 #include <set>
-#include "browsedefs.h"
 #include "ppCommon.h"
+#include "iblock.h"
 
 enum asmTypes : int;
 
@@ -240,7 +240,7 @@ typedef struct
     ARCH_REGVERTEX* regRoot;    /* defines the register tree */
     ARCH_REGCLASS** regClasses; /* defines register class, based on size */
     ARCH_SIZING* regCosts;      /* defines register costs */
-    UBYTE* regOrder;            /* register allocation order */
+    unsigned char* regOrder;            /* register allocation order */
     int (*regMap)[2];           /* register map */
     ARCH_PEEP* peephole_defs;   /* defines peephole information */
     int fastcallRegCount;       /* Max number of regs considered for fastcall */
@@ -375,7 +375,7 @@ typedef struct _arch_gen
     void (*export_define)(struct SimpleSymbol* sp);                   /* put an export definition */
     void (*output_alias)(char* sym, char* alias);                     /* put an alias */
     void (*output_includelib)(const char* name);                      /* put an included library name */
-    IMODE* (*handleIntrins)(EXPRESSION* node, int novalue);           /* backend handle intrinsic */
+    struct _imode* (*handleIntrins)(EXPRESSION* node, int novalue);           /* backend handle intrinsic */
     CGFUNC asm_exprtag;                                               /* expression tag */
     CGFUNC asm_tag;                                                   /* tag */
     CGFUNC asm_line;                                                  /* line number information and text */
@@ -574,7 +574,7 @@ enum e_bet
 typedef struct
 {
     enum e_bet mode;
-    IMODE* m;
+    struct _imode* m;
     int size;
     int ind : 1;
     int immed : 1;
@@ -622,8 +622,8 @@ extern ASMNAME* identdata;
 void bePrintf(char* format, ...);
 void beWrite(char* buf, size_t size);
 void* globalAlloc(int siz);
-BE_IMODEDATA* beArgType(IMODE* in);
-int beVariableLive(IMODE* m);
+BE_IMODEDATA* beArgType(struct _imode* in);
+int beVariableLive(struct _imode* m);
 
 struct MsilProperty
 {

@@ -24,6 +24,7 @@
  */
 
 #pragma once
+#include "iflowgraph.h"
 
 namespace Optimizer
 {
@@ -34,11 +35,8 @@ void flow_init(void);
 void dump_flowgraph(void);
 void WalkFlowgraph(Block* b, int (*func)(enum e_fgtype type, Block* parent, Block* b), int fwd);
 void reflowConditional(Block* src, Block* dst);
-bool dominatedby(Block* src, Block* ancestor);
-enum e_fgtype getEdgeType(int first, int second);
 void UnlinkCritical(Block* s);
 void RemoveCriticalThunks(void);
 void unlinkBlock(Block* succ, Block* pred);
-void doms_only(bool always);
 void flows_and_doms(void);
 }  // namespace Optimizer

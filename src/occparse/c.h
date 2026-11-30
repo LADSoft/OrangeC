@@ -24,6 +24,17 @@
  */
 
 #include "ctypes.h"
+#include "atomic.h"
+
+namespace Optimizer
+{
+struct _runtimeData;
+struct _imode_;
+struct _list_;
+struct SimpleSymbol;
+struct _linedata;
+enum e_ao;
+}  // namespace Optimizer
 
 namespace Parser
 {
@@ -418,7 +429,7 @@ typedef struct expr
     int pragmas;
     Type* size; /* For block moves */
     void* altdata;
-    Optimizer::RUNTIMEDATA* runtimeData;
+    struct Optimizer::_runtimeData* runtimeData;
     struct
     {
         union
@@ -586,8 +597,8 @@ struct _ccNamespaceData
 // clang-format on
 struct xcept
 {
-    Optimizer::LIST* xcDynamic;  // list of types, the exception specification when dynamic
-    int xcInitLab, xcDestLab;    // for auto vars
+    Optimizer::_list_* xcDynamic;  // list of types, the exception specification when dynamic
+    int xcInitLab, xcDestLab;      // for auto vars
     struct sym* xctab;
     struct sym* xclab;
 };
@@ -653,7 +664,7 @@ typedef struct sym
         struct sym* parentNameSpace;
         std::list<NAMESPACEVALUEDATA*>* nameSpaceValues; /* for a namespace SP */
         struct sym* vtabsp;
-        Optimizer::LINEDATA* linedata;
+        Optimizer::_linedata* linedata;
         StorageClass storage_class; /* storage class */
         AccessLevel access;         /* c++ access rights for members */
         int operatorId;             /* operator id, CI + kw for an operator function */
@@ -920,7 +931,7 @@ typedef struct _templateParam
     unsigned flag : 1;  // utility flag
     SYMBOL* packsym;
     void* hold; /* value held during partial template ordering */
-    Optimizer::LIST* stack;
+    Optimizer::_list_* stack;
     union
     {
         // the dflt & val fields must be in the same place for each item

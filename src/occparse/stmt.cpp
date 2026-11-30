@@ -77,6 +77,7 @@
 #include "SymbolProperties.h"
 #include "casts.h"
 #include "attribs.h"
+#include "ipeep.h"
 
 #define MAX_INLINE_EXPRESSIONS 3
 

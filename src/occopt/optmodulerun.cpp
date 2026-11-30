@@ -41,6 +41,8 @@
 #include "irc.h"
 #include "iconst.h"
 #include "Utils.h"
+#include "idom.h"
+
 namespace Optimizer
 {
 struct OptimizerModule

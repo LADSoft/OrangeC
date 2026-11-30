@@ -24,9 +24,7 @@
  */
 
 #pragma once
-
-typedef unsigned LCHAR;
-
+#include "memory.h"
 namespace Parser
 {
 struct sym;
@@ -41,62 +39,10 @@ typedef unsigned long ADDRESS;
 
 typedef unsigned char UBYTE;
 
-typedef struct _list_
-{
-    struct _list_* next;
-    void* data;
-} LIST;
-
-typedef struct _linedata
-{
-    struct _linedata* stmtNext;
-    const char* line;
-    const char* file;
-    int lineno;
-    int fileindex;
-} LINEDATA;
-
-typedef struct _runtimeData
-{
-    struct Parser::sym* runtimeSymOrig;
-    void* runtimeSym;
-    const char* fileName;
-    const char* varName;
-    int lineno : 24;
-    int asStore : 1;
-} RUNTIMEDATA;
-
 typedef struct
 {
     LCHAR* str;
     int count;
 } SLCHAR;
 
-enum e_mo
-{
-    mo_relaxed,
-    mo_consume,
-    mo_acquire,
-    mo_release,
-    mo_acq_rel,
-    mo_seq_cst
-};
-
-enum e_ao
-{
-    ao_init,
-    ao_flag_set_test,
-    ao_flag_clear,
-    ao_thread_fence,
-    ao_signal_fence,
-    ao_load,
-    ao_store,
-    ao_fetch_modify,
-    ao_modify_fetch,
-    ao_cmpxchgweak,
-    ao_cmpxchgstrong,
-    ao_kill_dependency
-};
-
-#define ATOMIC_FLAG_SPACE Optimizer::sizeFromISZ(ISZ_UINT)
 }  // namespace Optimizer

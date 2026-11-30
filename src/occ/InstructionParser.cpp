@@ -38,6 +38,7 @@
 #include "config.h"
 #include "ildata.h"
 #include "occ.h"
+#include "iflowgraph.h"
 
 extern const unsigned BitMasks[32];
 
@@ -414,8 +415,8 @@ int resolveoffset(Optimizer::SimpleExpression* n, int* resolved)
 
                 if (n->sp->storage_class == Optimizer::scc_parameter && Optimizer::fastcallAlias)
                 {
-                    if ((currentFunction->tp->btp->type != Optimizer::st_struct &&
-                         currentFunction->tp->btp->type != Optimizer::st_union) ||
+                    if ((Optimizer::currentFunction->tp->btp->type != Optimizer::st_struct &&
+                         Optimizer::currentFunction->tp->btp->type != Optimizer::st_union) ||
                         n->sp->offset != Optimizer::chosenAssembler->arch->retblocksize)
                     {
 

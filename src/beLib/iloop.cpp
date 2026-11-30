@@ -24,30 +24,29 @@
  */
 
 #include <cstdio>
+#include <memory>
 #include <malloc.h>
 #include <cstring>
 #include <climits>
 #include <stack>
-#include "ioptimizer.h"
 #include "beinterfdefs.h"
 #include "Utils.h"
 #include "iblock.h"
-#include "OptUtils.h"
 #include "ildata.h"
-#include "iflow.h"
 #include "memory.h"
-#include "ilocal.h"
-#include "ireshape.h"
-#include "optmain.h"
-#include "config.h"
 #include <algorithm>
 #include <unordered_set>
+#include "iloop.h"
+#include "iflowgraph.h"
+#include "itemp.h"
+#include "idefines.h"
 /* Basic loop identity and loop gathering
  * note: some optimizations depend on the fact that the loop numbers
  * are assigned in reverse postorder
  */
 namespace Optimizer
 {
+extern ARCH_ASM* chosenAssembler;
 SimpleVector<FastList<Loop*>> loopContains;
 std::vector<TestableList<int>> blocksInLoop;
 std::vector<std::list<std::list<int>>> loopInductionSets;

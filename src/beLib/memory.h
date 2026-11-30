@@ -25,7 +25,7 @@
 
 #pragma once
 
-#include "ctypes.h"
+typedef unsigned LCHAR;
 
 typedef struct _memblk_
 {

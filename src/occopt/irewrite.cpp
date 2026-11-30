@@ -31,6 +31,7 @@
 #include "ilive.h"
 #include "optmain.h"
 #include "irc.h"
+#include "itemp.h"
 
 namespace Optimizer
 {

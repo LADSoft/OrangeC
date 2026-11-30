@@ -1,6 +1,6 @@
 /* Software License Agreement
  *
- *     Copyright(C) 1994-2025 David Lindauer, (LADSoft)
+ *     Copyright(C) 1994-2026 David Lindauer, (LADSoft)
  *
  *     This file is part of the Orange C Compiler package.
  *
@@ -44,6 +44,7 @@
 #include "Delegate.h"
 #include "Utils.h"
 #include "gen.h"
+#include "iflowgraph.h"
 
 using namespace DotNetPELib;
 namespace occmsil
@@ -64,7 +65,13 @@ static int switch_deflab;
 static long long switch_range, switch_case_count, switch_case_max;
 static Optimizer::IMODE* switch_ip;
 static Operand* switch_ip_a;
-static enum { swm_enumerate, swm_compactstart, swm_compact, swm_tree } switch_mode;
+static enum
+{
+    swm_enumerate,
+    swm_compactstart,
+    swm_compact,
+    swm_tree
+} switch_mode;
 static int switch_lastcase;
 static int *switchTreeLabels, *switchTreeBranchLabels;
 static long long* switchTreeCases;
@@ -1704,7 +1711,7 @@ void asm_prologue(Optimizer::QUAD* q) /* function prologue */
     returnCount = 0;
     hookCount = 0;
     LoadLocals(Optimizer::functionVariables);
-    LoadParams(currentFunction, Optimizer::functionVariables, paramList);
+    LoadParams(Optimizer::currentFunction, Optimizer::functionVariables, paramList);
     for (int i = 0; i < localList.size(); i++)
         currentMethod->AddLocal(localList[i]);
 }
@@ -1713,7 +1720,7 @@ void asm_prologue(Optimizer::QUAD* q) /* function prologue */
  */
 void asm_epilogue(Optimizer::QUAD* q) /* function epilogue */
 {
-    if (currentFunction->tp->btp->type != Optimizer::st_void)
+    if (Optimizer::currentFunction->tp->btp->type != Optimizer::st_void)
         stackpos--;
     if (returnCount)
         stackpos -= returnCount - 1;

@@ -38,6 +38,7 @@
 #include "beinterfdefs.h"
 #include "ioptimizer.h"
 #include "OptUtils.h"
+#include "iblock.h"
 
 namespace occx86
 {
@@ -226,7 +227,7 @@ bool handleVASTART()
 {
     AMODE* apcx = makedreg(ECX);
     apcx->mode = am_indisp;
-    AMODE* ap = aimmed(currentFunction->ellipsePos + (Optimizer::noStackFrame ? 0 : 4));
+    AMODE* ap = aimmed(Optimizer::currentFunction->ellipsePos + (Optimizer::noStackFrame ? 0 : 4));
     ap->preg = Optimizer::noStackFrame ? ESP : EBP;
     ap->mode = am_indisp;
     gen_code(op_lea, makedreg(EAX), ap);

@@ -247,8 +247,8 @@ void oa_putconst(int op, int sz, Optimizer::SimpleExpression* offset, bool doSig
                 m += 4;
             if (offset->sp->storage_class == Optimizer::scc_parameter && Optimizer::fastcallAlias)
             {
-                if ((currentFunction->tp->btp->type != Optimizer::st_struct &&
-                     currentFunction->tp->btp->type != Optimizer::st_union) ||
+                if ((Optimizer::currentFunction->tp->btp->type != Optimizer::st_struct &&
+                     Optimizer::currentFunction->tp->btp->type != Optimizer::st_union) ||
                     offset->sp->offset != Optimizer::chosenAssembler->arch->retblocksize)
                 {
                     m -= Optimizer::fastcallAlias * Optimizer::chosenAssembler->arch->parmwidth;

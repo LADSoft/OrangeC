@@ -43,6 +43,9 @@
 #include "ifloatconv.h"
 #include "ilocal.h"
 #include "iflow.h"
+#include "itemp.h"
+#include "iflowgraph.h"
+#include "idefines.h"
 namespace Optimizer
 {
 #ifdef XXXXX

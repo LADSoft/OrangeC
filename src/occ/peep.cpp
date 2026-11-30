@@ -35,6 +35,7 @@
 #include "outcode.h"
 #include "outasm.h"
 #include "memory.h"
+#include "iflowgraph.h"
 /* peephole optimizations
  * well not exactly
  * the compiler actually generated risc-like instruction sequences

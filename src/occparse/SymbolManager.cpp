@@ -347,7 +347,7 @@ Optimizer::SimpleType* Optimizer::SymbolManager::Get(Parser::Type* tp)
     {
         rv->type = Get(tp->type);
 
-        if (tp->BaseType()->sp)
+        if (tp->BaseType()->sp && !tp->IsArithmetic())
         {
             rv->sp = Get(tp->BaseType()->sp);
         }

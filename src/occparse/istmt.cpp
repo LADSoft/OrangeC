@@ -1252,6 +1252,7 @@ void genfunc(SYMBOL* funcsp, bool doOptimize)
     /* Code gen from icode */
     CleanupInlineAnonymousVars();
     Optimizer::SymbolManager::Get(funcsp)->allocaUsed = funcsp->sb->allocaUsed;
+    Optimizer::exitBlock = Optimizer::blockCount - 1;
     Optimizer::AddFunction();
 
     if (!Optimizer::currentFunction->isinternal && (funcsp->sb->attribs.inheritable.linkage4 == Linkage::virtual_ || tmpl))

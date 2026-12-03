@@ -37,6 +37,7 @@ enum e_fgtype
     F_BACKEDGE,
     F_CROSSEDGE
 };
+extern std::vector<std::list<int>> flowPred, flowSucc;
 extern QUAD *criticalThunks, **criticalThunkPtr;
 extern int walkPreorder, walkPostorder;
 
@@ -50,6 +51,7 @@ bool CompareTypes(Optimizer::SimpleType* typ1, Optimizer::SimpleType* typ2, int 
 int equalimode(Optimizer::IMODE* ap1, Optimizer::IMODE* ap2);
 bool equalnode(Optimizer::SimpleExpression* left, Optimizer::SimpleExpression* right);
 Optimizer::IMODE* make_immed(int size, long long i);
+IMODE* make_parmadj(long i);
 
 inline bool isarithmeticconst(SimpleExpression* e)
 {
@@ -123,4 +125,6 @@ void MoveBlockTo(Block* b);
 void SwapBranchSense(QUAD* jmp);
 void UnlinkCritical(Block* s);
 void RemoveCriticalThunks(void);
+void flows_only(void);
+void ReconstituteFlows();
 }  // namespace Optimizer

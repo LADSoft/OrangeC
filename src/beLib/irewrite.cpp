@@ -23,18 +23,16 @@
  *
  */
 #include <unordered_set>
-#include "ioptimizer.h"
 #include "beinterfdefs.h"
-#include "config.h"
 #include "iblock.h"
-#include "OptUtils.h"
 #include "ilive.h"
-#include "optmain.h"
 #include "irc.h"
 #include "itemp.h"
 
 namespace Optimizer
 {
+extern ARCH_ASM* chosenAssembler;
+extern int PreRegAlloc(QUAD* tail, SimpleBitSet& globalVars, SimpleBitSet& eobGlobals, int pass);
 
 void Prealloc(int pass)
 {

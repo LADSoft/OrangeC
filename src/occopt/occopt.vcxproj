@@ -45,19 +45,13 @@
     <ClCompile Include="ilstream.cpp" />
     <ClCompile Include="ilunstream.cpp" />
     <ClCompile Include="iout.cpp" />
-    <ClCompile Include="ipinning.cpp" />
     <ClCompile Include="ireshape.cpp" />
-    <ClCompile Include="irewrite.cpp" />
     <ClCompile Include="istren.cpp" />
-    <ClCompile Include="localprotect.cpp" />
-    <ClCompile Include="msilprocess.cpp" />
     <ClCompile Include="optmain.cpp" />
     <ClCompile Include="optmodulerun.cpp" />
     <ClCompile Include="optmodules.cpp" />
     <ClCompile Include="OptUtils.cpp" />
     <ClCompile Include="output.cpp" />
-    <ClCompile Include="rewritemsil.cpp" />
-    <ClCompile Include="rewritex86.cpp" />
     <ClCompile Include="symfuncs.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -80,17 +74,12 @@
     <ClInclude Include="iopt.h" />
     <ClInclude Include="ioptimizer.h" />
     <ClInclude Include="iout.h" />
-    <ClInclude Include="ipinning.h" />
     <ClInclude Include="ireshape.h" />
-    <ClInclude Include="irewrite.h" />
     <ClInclude Include="istren.h" />
-    <ClInclude Include="localprotect.h" />
     <ClInclude Include="optmain.h" />
     <ClInclude Include="optmodules.h" />
     <ClInclude Include="OptUtils.h" />
     <ClInclude Include="output.h" />
-    <ClInclude Include="rewritemsil.h" />
-    <ClInclude Include="rewritex86.h" />
     <ClInclude Include="symfuncs.h" />
   </ItemGroup>
   <ItemGroup>

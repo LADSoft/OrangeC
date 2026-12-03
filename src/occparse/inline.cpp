@@ -423,6 +423,8 @@ static void DumpInlineLocalUninitializer(std::pair<SYMBOL*, EXPRESSION*>& uninit
 
     gen_icode(Optimizer::i_ret, nullptr, Optimizer::make_immed(ISZ_UINT, 0), nullptr);
 
+    Optimizer::exitBlock = Optimizer::blockCount - 1;
+
     Optimizer::AddFunction();
     Optimizer::gen_endvirtual(Optimizer::currentFunction);
     Optimizer::intermed_head = nullptr;

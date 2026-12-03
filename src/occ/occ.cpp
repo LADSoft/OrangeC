@@ -50,6 +50,20 @@
 #include "igen.h"
 #include "ilunstream.h"
 #include "genins.h"
+#include "stackalloc.h"
+#include "localprotect.h"
+#include "rewritex86.h"
+#include "idefines.h"
+#include "ilive.h"
+#include "idom.h"
+#include "issa.h"
+#include "ipeep.h"
+#include "ideadblock.h"
+#include "iflowgraph.h"
+#include "irc.h"
+#include "irewrite.h"
+#include "itemp.h"
+#include "iout.h"
 
 #ifdef HAVE_UNISTD_H
 #    include <unistd.h>
@@ -62,7 +76,6 @@
 #endif
 
 void diag(const char*, ...) {}
-void regInit() {}
 
 namespace Parser
 {
@@ -271,6 +284,67 @@ void ProcessData(Optimizer::BaseData* v)
             break;
     }
 }
+void Optimize(Optimizer::SimpleSymbol* currentFunc)
+{
+    Optimizer::flows_only();
+    ;
+    Optimizer::doms_only(true);
+    Optimizer::InitTempInfo();
+    Optimizer::CreateAssemblyTemps();
+    Optimizer::definesInfo();
+    Optimizer::liveVariables();
+    Optimizer::Precolor(false);
+    Optimizer::RearrangePrecolors();
+    /* backend modifies ICODE to improve code generation */
+    examine_icode(Optimizer::intermed_head);
+    /* register allocation - this first where we go into SSA form and backi s because
+     * at this point for global allocation we had to reuse original
+     * register names, but the register allocation phase works better
+     * when registers are disentangled and have smaller lifetimes
+     *
+     * while we are back in SSA form we do some improvements to the code that will
+     * help in register allocation and code generation.
+     */
+    Optimizer::TranslateToSSA();
+    /* lower for backend, e.g. do transformations that will improve the eventual
+     * code gen, such as picking scaled indexed modes, moving constants, etc...
+     */
+    Optimizer::Prealloc(1);
+    Optimizer::TranslateFromSSA(true);
+    Optimizer::peep_icode(false, Optimizer::dontOptimizeFunction); /* peephole optimizations at the ICODE level */
+    Optimizer::RemoveCriticalThunks();
+    removeDead(Optimizer::blockArray[0]); /* remove dead blocks */
+    /* now do the actual allocation */
+    if (!(Optimizer::chosenAssembler->arch->denyopts & DO_NOREGALLOC))
+    {
+        AllocateRegisters(Optimizer::intermed_head);
+        /* backend peephole optimization can sometimes benefit by knowing what is live */
+
+        Optimizer::CalculateBackendLives();
+    }
+    Optimizer::peep_icode(true, Optimizer::dontOptimizeFunction); /* we do branche opts last to not interfere with other opts */
+}
+void ProcessFunction(Optimizer::FunctionData* fd)
+{
+    bool hasCanary = Optimizer::HasCanary(fd);
+    // part of the runtime relies on EBP of the caller being set properly...
+    Parser::anonymousNotAlloc = 0;
+    CreateTempsAndBlocks(fd);
+    Optimize(Optimizer::currentFunction);
+
+    if (!(Optimizer::chosenAssembler->arch->denyopts & DO_NOREGALLOC))
+        Optimizer::AllocateStackSpace(hasCanary ? Optimizer::chosenAssembler->arch->type_sizes->a_addr : 0);
+    Optimizer::FillInPrologue(Optimizer::intermed_head, Optimizer::currentFunction);
+    // canary has priority over runtime checks so it must be first...
+    if (hasCanary)
+        CreateCanaryStubs(Optimizer::intermed_head, Optimizer::intermed_tail, Optimizer::currentFunction);
+    // order is important on these next two, to get the stack initialized properly
+    CreateBufferOverflowStubs(Optimizer::intermed_head, Optimizer::intermed_tail);
+    CreateUninitializedVariableStubs(Optimizer::intermed_head, Optimizer::intermed_tail);
+    oFree();
+    generate_instructions(Optimizer::intermed_head);
+    flush_peep(Optimizer::currentFunction, nullptr);
+}
 bool ProcessData(const char* name)
 {
     if (Optimizer::cparams.prm_asmfile)
@@ -284,13 +358,19 @@ bool ProcessData(const char* name)
         oa_header(buf, "OCC Version " STRING_VERSION);
         oa_setalign(2, Optimizer::dataAlign, Optimizer::bssAlign, Optimizer::constAlign);
     }
-    for (auto v : Optimizer::baseData)
+    std::deque<Optimizer::BaseData*> cache;
+    // this next is done by destroying the data, because the localprotect stuff adds to the end and destroys
+    // the iteration.
+    while (!Optimizer::baseData.empty())
     {
+        auto v = Optimizer::baseData.front();
+        cache.push_back(v);
+        Optimizer::baseData.pop_front();
         if (v->type == Optimizer::DT_FUNC)
         {
             lastFunc = v->funcData;
-            //            temporarySymbols = v->funcData->temporarySymbols;
-            //            functionVariables = v->funcData->variables;
+            Optimizer::temporarySymbols = v->funcData->temporarySymbols;
+            Optimizer::functionVariables = v->funcData->variables;
             //            blockCount = v->funcData->blockCount;
             //            exitBlock = v->funcData->exitBlock;
             //            tempCount = v->funcData->tempCount;
@@ -304,14 +384,19 @@ bool ProcessData(const char* name)
             Optimizer::currentFunction = v->funcData->name;
             Optimizer::currentFunction->ellipsePos = v->funcData->ellipsePos;
             Optimizer::noStackFrame = Optimizer::currentFunction->noStackFrame;
-            generate_instructions(Optimizer::intermed_head);
-            flush_peep(Optimizer::currentFunction, nullptr);
+            Optimizer::tempCount = v->funcData->tempCount;
+            Optimizer::blockCount = v->funcData->blockCount;
+            Optimizer::exitBlock = v->funcData->exitBlock;
+            Optimizer::computedLabels = v->funcData->computedLabels;
+            ProcessFunction(v->funcData);
         }
         else
         {
             ProcessData(v);
         }
     }
+    Optimizer::baseData = std::move(cache);
+
     if (Optimizer::cparams.prm_asmfile)
     {
         oa_end_generation();
@@ -345,7 +430,12 @@ bool LoadFile(SharedMemory* optimizerMem)
     oa_ini();
     o_peepini();
     omfInit();
-    Optimizer::SelectBackendData();
+    regInit();
+    Optimizer::alloc_init();
+    Optimizer::flowInit();
+    Optimizer::SSAInit();
+    Optimizer::localprotect_init();
+    Optimizer::rewrite_x86_init();
     return rv;
 }
 bool SaveFile(const char* name)
@@ -383,6 +473,25 @@ bool SaveFile(const char* name)
         oa_setalign(2, Optimizer::dataAlign, Optimizer::bssAlign, Optimizer::constAlign);
         output_obj_file();
         fclose(Optimizer::outputFile);
+    }
+    if (Optimizer::cparams.prm_icdfile)
+    {
+        std::string name1 = name;
+        int index = name1.find_last_of('#');
+        std::string fileToCompile = name1.substr(0, index);
+        std::string as = name1.substr(index + 1);
+        std::string stem = std::move(fileToCompile);
+        if (!as.empty() && Utils::HasExt(stem.c_str(), as.c_str()))
+        {
+            index = stem.find_last_of('.');
+            stem = stem.substr(0, index);
+        }
+        Optimizer::icdFile = fopen((stem + ".icd3").c_str(), "w");
+        if (!Optimizer::icdFile)
+            return false;
+        Optimizer::OutputIcdFile();
+        fclose(Optimizer::icdFile);
+        Optimizer::icdFile = nullptr;
     }
     return true;
 }

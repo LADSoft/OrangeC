@@ -66,6 +66,12 @@
     <ClInclude Include="stackalloc.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="localprotect.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="irewrite.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="iconfl.cpp">
@@ -111,6 +117,12 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="iblock.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="localprotect.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="irewrite.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>

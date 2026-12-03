@@ -23,25 +23,30 @@
  *
  */
 
-#include "ioptimizer.h"
 #include "beinterfdefs.h"
-#include "config.h"
 #include "ildata.h"
-#include "rewritex86.h"
 #include "iblock.h"
 #include "memory.h"
-#include "OptUtils.h"
-#include "ilocal.h"
 #include "irc.h"
-#include "optmain.h"
-#include "ObjSymbol.h"
 #include "stackalloc.h"
+#include "ObjSymbol.h"
+#include "iflowgraph.h"
 
 namespace Optimizer
 {
+extern IMODE* rwSetSymbol(const char* name, bool unused);
+
 static std::unordered_map<std::string, int> nameMap;
 static bool overflowInitted;
 void localprotect_init() { nameMap.clear(); }
+void insert_nullparmadj(QUAD* head, int v)
+{
+    QUAD* q = Allocate<QUAD>();
+    q->dc.opcode = i_parmadj;
+    q->dc.left = make_parmadj(0);
+    q->dc.right = make_parmadj(v);
+    InsertInstruction(head, q);
+}
 static bool CanaryCheckVars(FunctionData* fd, bool strong)
 {
     for (auto sym : functionVariables)

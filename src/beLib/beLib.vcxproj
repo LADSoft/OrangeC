@@ -81,7 +81,7 @@
       </PrecompiledHeader>
       <WarningLevel>Level4</WarningLevel>
       <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
-      <AdditionalIncludeDirectories>..\util;..\ocpp</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\util;..\ocpp;..\objlib</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp17</LanguageStandard>
     </ClCompile>
   </ItemDefinitionGroup>
@@ -95,7 +95,7 @@
       </PrecompiledHeader>
       <WarningLevel>Level4</WarningLevel>
       <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
-      <AdditionalIncludeDirectories>..\util;..\ocpp</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\util;..\ocpp;..\objlib</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp17</LanguageStandard>
     </ClCompile>
   </ItemDefinitionGroup>
@@ -110,7 +110,7 @@
       </PrecompiledHeader>
       <WarningLevel>Level3</WarningLevel>
       <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
-      <AdditionalIncludeDirectories>..\util;..\ocpp</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\util;..\ocpp;..\objlib</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp17</LanguageStandard>
     </ClCompile>
   </ItemDefinitionGroup>
@@ -125,7 +125,7 @@
       </PrecompiledHeader>
       <WarningLevel>Level3</WarningLevel>
       <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
-      <AdditionalIncludeDirectories>..\util;..\ocpp</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\util;..\ocpp;..\objlib</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp17</LanguageStandard>
     </ClCompile>
   </ItemDefinitionGroup>
@@ -140,8 +140,10 @@
     <ClCompile Include="iloop.cpp" />
     <ClCompile Include="ipeep.cpp" />
     <ClCompile Include="irc.cpp" />
+    <ClCompile Include="irewrite.cpp" />
     <ClCompile Include="issa.cpp" />
     <ClCompile Include="itemp.cpp" />
+    <ClCompile Include="localprotect.cpp" />
     <ClCompile Include="memory.cpp" />
     <ClCompile Include="my_sprintf.cpp" />
     <ClCompile Include="stackalloc.cpp" />
@@ -161,8 +163,10 @@
     <ClInclude Include="iloop.h" />
     <ClInclude Include="ipeep.h" />
     <ClInclude Include="irc.h" />
+    <ClInclude Include="irewrite.h" />
     <ClInclude Include="issa.h" />
     <ClInclude Include="itemp.h" />
+    <ClInclude Include="localprotect.h" />
     <ClInclude Include="memory.h" />
     <ClInclude Include="my_sprintf.h" />
     <ClInclude Include="stackalloc.h" />

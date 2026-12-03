@@ -39,6 +39,8 @@
 #include "itemp.h"
 #include "iflowgraph.h"
 #include "idefines.h"
+#include "localprotect.h"
+
 namespace Optimizer
 {
 int uses_substack;
@@ -94,14 +96,6 @@ void insert_parm(QUAD* head, QUAD* q)
         InsertInstruction(head, q);
     }
 }
-void insert_nullparmadj(QUAD* head, int v)
-{
-    QUAD* q = Allocate<QUAD>();
-    q->dc.opcode = i_parmadj;
-    q->dc.left = make_parmadj(0);
-    q->dc.right = make_parmadj(v);
-    InsertInstruction(head, q);
-}
 static void rvColor(IMODE* ip)
 {
     int n = ip->offset->sp->i;
@@ -127,7 +121,7 @@ static void rvColor(IMODE* ip)
     tempInfo[n]->enode->sp->regmode = 2;
     precolored[n] = true;
 }
-void x86FastcallColor(QUAD* head)
+void FastcallColor(QUAD* head)
 {
     if (head->fastcall && head->dc.opcode != i_gosub)
     {
@@ -174,7 +168,7 @@ void x86FastcallColor(QUAD* head)
         }
     }
 }
-void x86PreColor(QUAD* head) /* precolor an instruction */
+void PreColor(QUAD* head) /* precolor an instruction */
 {
     if (head->dc.opcode == i_inlineasm)
     {
@@ -823,7 +817,7 @@ static void HandleAssn(QUAD* ins, SimpleBitSet& globalVars)
     }
     */
 }
-int x86PreRegAlloc(QUAD* ins, SimpleBitSet& globalVars, SimpleBitSet& eobGlobals, int pass)
+int PreRegAlloc(QUAD* ins, SimpleBitSet& globalVars, SimpleBitSet& eobGlobals, int pass)
 {
     IMODE* ind = nullptr;
     if (pass == 1)
@@ -1059,7 +1053,7 @@ static int floatsize(IMODE* im)
 }
 #define imax(x, y) ((x) > (y) ? (x) : (y))
 
-int x86_examine_icode(QUAD* head)
+void examine_icode(QUAD* head)
 {
     fltexp = nullptr;
     Block* b = nullptr;
@@ -2369,7 +2363,6 @@ int x86_examine_icode(QUAD* head)
     {
         fltexp = nullptr;
     }
-    return changed;
 }
 static void IterateConflict(int ans, int t, std::set<int>& contains)
 {
@@ -2408,7 +2401,7 @@ static void IterateConflict(int ans, int t, std::set<int>& contains)
         }
     }
 }
-void x86InternalConflict(QUAD* head)
+void InternalConflict(QUAD* head)
 {
     if (head->atomic)
     {

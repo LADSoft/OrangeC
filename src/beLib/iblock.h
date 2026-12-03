@@ -30,6 +30,7 @@
 #include <unordered_map>
 #include "floating.h"
 #include "containers.h"
+
 /* the int types can be negative, which means 'signed' vs 'unsigned' */
 #define ISZ_NONE 0
 #define ISZ_BIT 1
@@ -85,6 +86,7 @@ typedef struct _list_
 
 struct TempInfo;
 struct Loop;
+struct FunctionData;
 enum st_type
 {
     st_none,
@@ -640,6 +642,7 @@ extern Block* currentBlock;
 void add_intermed(Optimizer::QUAD* newQuad);
 Block* NewBlock(void);
 void addblock(int val);
+void CreateTempsAndBlocks(FunctionData* fd);
 void RemoveFromUses(QUAD* ins, int tnum);
 void InsertUses(QUAD* ins, int tnum);
 void RemoveInstruction(QUAD* ins);

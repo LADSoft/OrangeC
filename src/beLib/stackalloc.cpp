@@ -199,18 +199,6 @@ void AllocateStackSpace(int begin)
         {
             if (modes[sym] & 1)  // overlay?
                 lc_maxauto = oldauto;
-            bool doit;
-            if (modes[sym] & 2)
-            {
-                // compiler-created variable
-                doit = sym->storage_class != scc_static && sym->storage_class != scc_constant && !sym->stackblock;
-            }
-            else
-            {
-                // declared variable
-                doit = !sym->regmode && sym->storage_class != scc_constant &&
-                       (sym->storage_class == scc_auto || sym->storage_class == scc_register) && sym->allocate && !sym->anonymous;
-            }
             if (sym->allocate && sym->offset == 0 && sym->tp->size)
             {
                 int val;

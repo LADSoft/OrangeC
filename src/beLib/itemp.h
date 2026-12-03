@@ -121,4 +121,6 @@ IMODE* tempreg(int size, int mode);
 static int AllocatempOpt(int size1);
 IMODE* InitTempOpt(int size1, int size2);
 void cacheTempSymbol(SimpleSymbol* sym);
+void InitTempInfo(void);
+void CreateAssemblyTemps();
 }  // namespace Optimizer

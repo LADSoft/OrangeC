@@ -34,9 +34,11 @@
     <ClInclude Include="gen.h" />
     <ClInclude Include="genins.h" />
     <ClInclude Include="invoke.h" />
+    <ClInclude Include="ipinning.h" />
     <ClInclude Include="msilInit.h" />
     <ClInclude Include="MsilProcess.h" />
     <ClInclude Include="occil.h" />
+    <ClInclude Include="rewritemsil.h" />
     <ClInclude Include="using.h" />
     <ClInclude Include="winmode.h" />
     <ClInclude Include="x86regs.h" />
@@ -59,10 +61,12 @@
     <ClCompile Include="gen.cpp" />
     <ClCompile Include="genins.cpp" />
     <ClCompile Include="invoke.cpp" />
+    <ClCompile Include="ipinning.cpp" />
     <ClCompile Include="msilInit.cpp" />
     <ClCompile Include="MsilProcess.cpp" />
     <ClCompile Include="msilusing.cpp" />
     <ClCompile Include="occil.cpp" />
+    <ClCompile Include="rewritemsil.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\beLib\beLib.vcxproj">

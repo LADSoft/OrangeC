@@ -44,22 +44,10 @@
     <ClCompile Include="iout.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="ipinning.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="ireshape.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="irewrite.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="istren.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="localprotect.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="msilprocess.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="optmain.cpp">
@@ -72,12 +60,6 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="output.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="rewritemsil.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="rewritex86.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="symfuncs.cpp">
@@ -151,19 +133,10 @@
     <ClInclude Include="iout.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="ipinning.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="ireshape.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="irewrite.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="istren.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="localprotect.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="optmain.h">
@@ -173,12 +146,6 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="output.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="rewritemsil.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="rewritex86.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="symfuncs.h">

@@ -734,6 +734,7 @@ static void UnstreamTemps()
         {
             temps[temp]->loadTemp = !!(val & TF_LOADTEMP);
             temps[temp]->pushedtotemp = !!(val & TF_PUSHEDTOTEMP);
+            temps[temp]->invartemp = !!(val & TF_INVARTEMP);
         }
         temps[temp]->tp = UnstreamType();
     }

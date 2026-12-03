@@ -28,6 +28,7 @@
 namespace Optimizer
 {
 void localprotect_init();
+void insert_nullparmadj(QUAD* head, int v);
 bool HasCanary(FunctionData* fd);
 void CreateCanaryStubs(QUAD* head, QUAD* tail, SimpleSymbol* func);
 void CreateUninitializedVariableStubs(QUAD* head, QUAD* tail);

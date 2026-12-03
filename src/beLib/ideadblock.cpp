@@ -205,4 +205,70 @@ static void unlinkBlock(Block* succ, Block* pred)
         removeDeadBlock(succ);
     }
 }
+// active mark = 0 to not have to initialize large sets
+static void removeMark(std::unordered_set<int>& bls, Block* b)
+{
+    BLOCKLIST* bl;
+    if (b->blocknum == exitBlock || b->temp)
+        return;
+    b->temp = true;
+    bls.insert(b->blocknum);
+    bl = b->succ;
+    while (bl)
+    {
+        removeMark(bls, bl->block);
+        bl = bl->next;
+    }
+}
+void reflowConditional(Block* src, Block* dst)
+{
+    BLOCKLIST *bl, *bl1 = src->succ;
+    BLOCKLIST temp;
+    std::unordered_set<int> bls;
+    int i;
+    temp.block = dst;
+    temp.next = nullptr;
+    src->succ = &temp;
+    for (i = 0; i < blockCount; i++)
+        if (blockArray[i])
+            blockArray[i]->temp = false;
+    removeMark(bls, blockArray[0]);
+    for (i = 1; i < blockCount; i++)
+        if (blockArray[i] && blockArray[i]->alwayslive)
+            removeMark(bls, blockArray[i]);
+    src->succ = bl1;
+    for (i = 0; i < blockCount; i++)
+        if (blockArray[i])
+            blockArray[i]->temp = false;
+    bl = bl1;
+    while (bl)
+    {
+        if (bl->block != dst)
+            removeDeadBlocks(bls, src, bl->block);
+        bl = bl->next;
+    }
+    if (dst->critical)
+    {
+        Block* crit = dst;
+        BLOCKLIST* bl = crit->succ->block->pred;
+        while (bl)
+        {
+            if (bl->block == crit)
+            {
+                bl->block = src;
+                break;
+            }
+            bl = bl->next;
+        }
+        dst = crit->succ->block;
+        crit->succ = crit->pred = nullptr;
+        blockArray[crit->blocknum] = nullptr;
+    }
+    // it may have died in the above code..
+    if (!src->dead)
+    {
+        src->succ->block = dst;
+        src->succ->next = nullptr;
+    }
+}
 }  // namespace Optimizer

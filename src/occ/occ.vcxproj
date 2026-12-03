@@ -29,6 +29,7 @@
   <ItemGroup>
     <ClInclude Include="..\occopt\igen.h" />
     <ClInclude Include="..\occopt\ilcse.h" />
+    <ClInclude Include="..\occopt\iout.h" />
     <ClInclude Include="be.h" />
     <ClInclude Include="beIntrins.h" />
     <ClInclude Include="beIntrinsicProtos.h" />
@@ -41,6 +42,7 @@
     <ClInclude Include="outasm.h" />
     <ClInclude Include="outcode.h" />
     <ClInclude Include="peep.h" />
+    <ClInclude Include="rewritex86.h" />
     <ClInclude Include="winmode.h" />
     <ClInclude Include="x86regs.h" />
   </ItemGroup>
@@ -93,6 +95,7 @@
     <ClCompile Include="outasm.cpp" />
     <ClCompile Include="outcode.cpp" />
     <ClCompile Include="peep.cpp" />
+    <ClCompile Include="rewritex86.cpp" />
     <ClCompile Include="x64Parser.cpp" />
     <ClCompile Include="x64stub.cpp" />
   </ItemGroup>

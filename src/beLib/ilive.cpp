@@ -41,7 +41,7 @@
 #include "ildata.h"
 namespace Optimizer
 {
-    extern ARCH_ASM* chosenAssembler;
+extern ARCH_ASM* chosenAssembler;
 
 SimpleBitSet globalVars;
 std::vector<SimpleBitSet> liveInTemps;
@@ -336,7 +336,7 @@ static void liveOut(LiveData& liveData)
         }
     }
     /* in the ICD file display live variables at the end of each block */
-    if (cparams.prm_icdfile)
+    if (0 && cparams.prm_icdfile)
     {
         for (i = 0; i < blockCount; i++)
         {
@@ -622,7 +622,7 @@ void removeDead(Block* b)
                 QUAD* head = b1->head;
                 while (head != b1->tail->fwd)
                 {
-                    if (!head->live)
+                    if (!head->live || !b1->visiteddfst)
                     {
                         if (head->dc.opcode != i_block && !head->ignoreMe && head->dc.opcode != i_label)
                         {
@@ -657,10 +657,6 @@ void liveVariables(void)
     LiveData liveData(blockCount, tempCount);
     int i;
     hasPhi = false;
-    int ccount = 0;
-    for (i = 0; i < tempCount; i++)
-        if (tempInfo[i]->inUse)
-            ccount++;
     for (i = 0; i < tempCount; i++)
     {
         tempInfo[i]->liveAcrossBlock = false;

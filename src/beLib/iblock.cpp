@@ -44,6 +44,7 @@
 #include "beinterfdefs.h"
 #include "itemp.h"
 #include "idefines.h"
+#include "ildata.h"
 
 namespace Optimizer
 {
@@ -152,6 +153,52 @@ void addblock(int val)
     block->head = intermed_tail;
     block->tail = intermed_tail;
     q->block = block;
+}
+
+void CreateTempsAndBlocks(FunctionData* fd)
+{
+    blockArray.clear();
+    blockArray.resize(blockCount + 1000);
+    for (auto im : fd->imodeList)
+    {
+        if (im->offset)
+        {
+            switch (im->offset->type)
+            {
+                case se_const:
+                case se_absolute:
+                case se_auto:
+                case se_global:
+                case se_threadlocal:
+                case se_pc:
+                case se_structelem:
+                case se_tempref:
+                    switch (im->mode)
+                    {
+                        case i_immed:
+                            im->offset->sp->imaddress = im;
+                            break;
+                        case i_direct:
+                            im->offset->sp->imvalue = im;
+                            break;
+                        case i_ind: {
+                            IMODELIST* iml = Allocate<IMODELIST>();
+                            iml->next = im->offset->sp->imind;
+                            iml->im = im;
+                            im->offset->sp->imind = iml;
+                        }
+                        break;
+                    }
+            }
+        }
+    }
+    for (auto q = fd->instructionList; q; q = q->fwd)
+    {
+        if (q->dc.opcode == i_block)
+        {
+            blockArray[q->dc.v.label] = q->block;
+        }
+    }
 }
 
 void RemoveFromUses(Optimizer::QUAD* ins, int tnum)

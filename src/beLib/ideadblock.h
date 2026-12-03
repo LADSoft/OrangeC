@@ -24,11 +24,12 @@
  */
 
 #pragma once
-
+#include <unordered_set>
 #include "iblock.h"
 namespace Optimizer
 {
 
 void removeDeadBlocks(std::unordered_set<int>& brs, Block* back, Block* b);
 void removeDeadBlock(Block* b);
+void reflowConditional(Block* src, Block* dst);
 }  // namespace Optimizer

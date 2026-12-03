@@ -63,6 +63,12 @@
     <ClInclude Include="..\occopt\ilcse.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="rewritex86.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\occopt\iout.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="beIntrins.cpp">
@@ -213,6 +219,9 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="..\occopt\ilcse.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="rewritex86.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>

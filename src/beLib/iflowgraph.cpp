@@ -52,6 +52,7 @@ namespace Optimizer
 {
 static std::map<long long, std::map<int, IMODE*>> immediate_cache;
 static std::unordered_map<long long, e_fgtype> edgeHash;
+std::vector<std::list<int>> flowPred, flowSucc;
 QUAD *criticalThunks, **criticalThunkPtr;
 int walkPreorder, walkPostorder;
 
@@ -105,6 +106,18 @@ Optimizer::IMODE* make_immed(int size, long long i)
     ap->offset->i = i;
     ap->size = size;
     immediate_cache[i][size] = ap;
+    return ap;
+}
+IMODE* make_parmadj(long i)
+/*
+ *			make a direct immediate, e.g. for parmadj
+ */
+{
+    IMODE* ap = Allocate<IMODE>();
+    ap->mode = i_immed;
+    ap->offset = Allocate<SimpleExpression>();
+    ap->offset->type = se_i;
+    ap->offset->i = i;
     return ap;
 }
 
@@ -719,5 +732,208 @@ bool matchesop(enum i_ops one, enum i_ops two)
         default:
             return false;
     }
+}
+static void RemoveDuplicateGotos(void)
+{
+    QUAD* head = intermed_head;
+    while (head)
+    {
+        if (head->dc.opcode == i_goto)
+        {
+            while (head->fwd && head->fwd->dc.opcode == i_goto)
+                RemoveInstruction(head->fwd);
+        }
+        head = head->fwd;
+    }
+}
+static void basicFlowInfo(std::map<int, Block*>& labels)
+{
+    QUAD *head = intermed_head, *block;
+    int low = INT_MAX, high = 0;
+    blockArray.clear();
+    blockArray.resize(blockCount + 1000);
+    while (head)
+    {
+        criticalThunks = intermed_head;
+        if (head->dc.opcode == i_block)
+        {
+            if (!head->block->dead)
+                blockArray[head->dc.v.label] = head->block;
+        }
+        if (head->dc.opcode == i_label)
+        {
+            if (head->dc.v.label < low)
+                low = head->dc.v.label;
+            if (head->dc.v.label >= high)
+                high = head->dc.v.label + 1;
+        }
+        head = head->fwd;
+    }
+    head = intermed_head;
+    block = head;
+    while (head)
+    {
+        if (head->dc.opcode == i_block)
+        {
+            block = head;
+        }
+        if (head->dc.opcode == i_label)
+        {
+            if (computedLabels.find(head->dc.v.label) != computedLabels.end())
+                block->moveBarrier = true;
+            labels[head->dc.v.label] = block->block; /* the block num*/
+        }
+        head = head->fwd;
+    }
+}
+/* find a label on the list */
+
+/* insert on a flowgraph node */
+static void flowinsert(BLOCKLIST** pos, Block* valuesource)
+{
+    BLOCKLIST* nblock = oAllocate<BLOCKLIST>();
+    nblock->next = (*pos);
+    (*pos) = nblock;
+    nblock->block = valuesource;
+}
+/* create the flowgraph.  */
+static void gather_flowgraph(std::map<int, Block*>& labels)
+{
+    Block* temp;
+    int i;
+    for (i = 0; i < blockCount; i++)
+    {
+        Block* b = blockArray[i];
+        if (b && !b->dead)
+        {
+            QUAD* tail = b->tail;
+            while (tail->ignoreMe || tail->dc.opcode == i_blockend)
+                tail = tail->back;
+            switch (tail->dc.opcode)
+            {
+                case i_goto:
+                case i_asmgoto:
+                    temp = labels[tail->dc.v.label];
+                    if (temp)
+                    {
+                        flowinsert(&temp->pred, b);
+                        flowinsert(&b->succ, temp);
+                    }
+                    else
+                    {
+                        diag("flow:unfound label");
+                        /*                    printf("g %d", tail->dc.v.label); */
+                    }
+                    break;
+                case i_computedgoto:
+                    for (auto v : computedLabels)
+                    {
+                        temp = labels[v];
+                        if (temp)
+                        {
+                            flowinsert(&temp->pred, b);
+                            flowinsert(&b->succ, temp);
+                        }
+                    }
+                    break;
+                case i_swbranch:
+                    while (tail->dc.opcode == i_swbranch)
+                    {
+                        temp = labels[tail->dc.v.label];
+                        if (temp)
+                        {
+                            flowinsert(&temp->pred, b);
+                            flowinsert(&b->succ, temp);
+                        }
+                        else
+                        {
+                            diag("flow:unfound label");
+                            /*                        printf("dc %d", tail->dc.v.label); */
+                        }
+                        tail = tail->back;
+                    }
+                    // fallthrough
+                case i_coswitch:
+                    temp = labels[tail->dc.v.label];
+                    if (temp)
+                    {
+                        flowinsert(&temp->pred, b);
+                        flowinsert(&b->succ, temp);
+                    }
+                    else
+                    {
+                        diag("flow:unfound label");
+                        /*                    printf("cs %d", tail->dc.v.label); */
+                    }
+                    break;
+                case i_asmcond:
+                case i_je:
+                case i_jne:
+                case i_jl:
+                case i_jc:
+                case i_jg:
+                case i_ja:
+                case i_jle:
+                case i_jbe:
+                case i_jge:
+                case i_jnc:
+                case i_jbitne:
+                case i_jbite:
+                case i_cmpblock:
+                    temp = labels[tail->dc.v.label];
+                    if (temp)
+                    {
+                        flowinsert(&temp->pred, b);
+                        flowinsert(&b->succ, temp);
+                    }
+                    else
+                    {
+                        diag("flow:unfound label");
+                        /*                    printf("j %d", tail->dc.v.label); */
+                    }
+                    /* fall through */
+                default: {
+                    auto head = tail->fwd;
+                    while (head && head->dc.opcode != i_block)
+                        head = head->fwd;
+                    if (head)
+                    {
+                        Block* temp = head->block;
+                        flowinsert(&temp->pred, b);
+                        flowinsert(&b->succ, temp);
+                    }
+                }
+                break;
+            }
+        }
+    }
+    // associate live blocks without a predecessor with blockarray[0]
+    for (i = 0; i < blockCount; i++)
+    {
+        Block* b = blockArray[i];
+        if (b && b->alwayslive && !b->pred)
+        {
+            Block* temp = blockArray[0];
+            flowinsert(&temp->succ, b);
+            flowinsert(&b->pred, temp);
+        }
+    }
+}
+
+/* main routine for creating flowgraph and dominator info */
+void flows_only(void)
+{
+    BLOCKLIST* bl;
+    int i;
+    for (i = 0; i < blockCount; i++)
+    {
+        if (blockArray[i])
+            blockArray[i]->succ = blockArray[i]->pred = nullptr;
+    }
+
+    RemoveDuplicateGotos();
+    std::map<int, Block*> labels;
+    basicFlowInfo(labels);
+    gather_flowgraph(labels);
 }
 }  // namespace Optimizer

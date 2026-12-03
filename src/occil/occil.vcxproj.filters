@@ -54,6 +54,12 @@
     <ClInclude Include="..\occopt\ilcse.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="ipinning.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="rewritemsil.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Delegate.cpp">
@@ -117,6 +123,12 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="..\occopt\igen.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="ipinning.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="rewritemsil.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>

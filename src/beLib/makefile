@@ -26,7 +26,7 @@ include ../pathext2.mak
 
 NAME=beLib
 MAIN_FILE=
-INCLUDES=..$(PATHEXT2)util ..$(PATHEXT2)ocpp
+INCLUDES=..$(PATHEXT2)util ..$(PATHEXT2)ocpp ..$(PATHEXT2)objlib
 CPP_DEPENDENCIES=$(wildcard *.cpp)
 C_DEPENDENCIES=$(wildcard *.c)
 LIB_DEPENDENCIES=

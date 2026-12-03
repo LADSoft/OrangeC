@@ -39,7 +39,6 @@
 #include "SharedMemory.h"
 #include "DotNetPELib.h"
 #include "config.h"
-#include "ildata.h"
 #include "iblock.h"
 #include "output.h"
 #include "msilInit.h"
@@ -50,6 +49,9 @@
 #include "gen.h"
 #include "genins.h"
 #include "ilunstream.h"
+#include "rewritemsil.h"
+#include "ipinning.h"
+#include "ipeep.h"
 
 int noStackTrace;
 void regInit() {}
@@ -182,6 +184,18 @@ void outputfile(char* buf, int len, const char* namein, const char* ext)
     }
 }
 
+void ProcessFunction(Optimizer::FunctionData* funcData)
+{
+    msil_examine_icode(Optimizer::intermed_head);
+    Optimizer::peep_icode(false, Optimizer::dontOptimizeFunction); /* peephole optimizations at the ICODE level */
+    if (Optimizer::pinning)
+    {
+        Optimizer::RewriteForPinning();
+    }
+    Optimizer::peep_icode(true, Optimizer::dontOptimizeFunction); /* we do branche opts last to not interfere with other opts */
+    generate_instructions(Optimizer::intermed_head);
+    msil_flush_peep(Optimizer::currentFunction, nullptr);
+}
 void global(Optimizer::SimpleSymbol* sym, int flags) {}
 void ProcessData(Optimizer::BaseData* v)
 {
@@ -323,8 +337,7 @@ bool ProcessData(const char* name)
             Optimizer::fltexp = v->funcData->fltexp;
             Optimizer::fastcallAlias = v->funcData->fastcallAlias;
             Optimizer::currentFunction = v->funcData->name;
-            generate_instructions(Optimizer::intermed_head);
-            msil_flush_peep(Optimizer::currentFunction, nullptr);
+            ProcessFunction(v->funcData);
             Optimizer::currentFunction = nullptr;
         }
         else

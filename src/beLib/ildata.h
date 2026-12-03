@@ -51,6 +51,7 @@ enum TempFlags
 {
     TF_LOADTEMP = 1,
     TF_PUSHEDTOTEMP = 2,
+    TF_INVARTEMP = 4,
 };
 enum DataType
 {
@@ -184,7 +185,6 @@ enum e_stt
     STT_BROWSEINFO,
     STT_OPERAND,
     STT_INSTRUCTION,
-
 };
 extern bool pinning;
 extern bool msilstrings;

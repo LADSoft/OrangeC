@@ -87,7 +87,7 @@ static void dump_loops(void)
 }
 static void findInfinite(Block* b)
 {
-    if (!b->visiteddfst)
+    if (b && !b->visiteddfst)
     {
         BLOCKLIST* l = b->pred;
         b->visiteddfst = true;

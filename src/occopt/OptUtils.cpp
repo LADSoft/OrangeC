@@ -76,19 +76,6 @@ IMODE* make_fimmed(int size, FPF f)
 
 /*-------------------------------------------------------------------------*/
 
-IMODE* make_parmadj(long i)
-/*
- *			make a direct immediate, e.g. for parmadj
- */
-{
-    IMODE* ap = Allocate<IMODE>();
-    ap->mode = i_immed;
-    ap->offset = Allocate<SimpleExpression>();
-    ap->offset->type = se_i;
-    ap->offset->i = i;
-    return ap;
-}
-
 IMODE* GetLoadTemp(IMODE* dest)
 {
     auto it = loadHash.find(dest);

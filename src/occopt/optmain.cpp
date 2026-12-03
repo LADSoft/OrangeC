@@ -37,8 +37,6 @@
 #include "OptUtils.h"
 #include "iblock.h"
 #include "ilocal.h"
-#include "rewritemsil.h"
-#include "rewritex86.h"
 #include "issa.h"
 #include "memory.h"
 #include "ipeep.h"
@@ -53,7 +51,6 @@
 #include "ilstream.h"
 #include "ilunstream.h"
 #include "iconst.h"
-#include "ipinning.h"
 #include "optmodules.h"
 #include "igcse.h"
 #include "iloop.h"
@@ -115,119 +112,15 @@ void OutputIntermediate(SharedMemory* mem);
 
 static const int MAX_SHARED_REGION = 500 * 1024 * 1024;
 
-void InternalConflict(QUAD* head)
-{
-    switch (architecture)
-    {
-        case ARCHITECTURE_MSIL:
-            break;
-        case ARCHITECTURE_X86:
-            x86InternalConflict(head);
-            break;
-    }
-}
-void PreColor(QUAD* head)
-{
-    switch (architecture)
-    {
-        case ARCHITECTURE_MSIL:
-            break;
-        case ARCHITECTURE_X86:
-            x86PreColor(head);
-            break;
-    }
-}
-void FastcallColor(QUAD* head)
-{
-    switch (architecture)
-    {
-        case ARCHITECTURE_MSIL:
-            break;
-        case ARCHITECTURE_X86:
-            x86FastcallColor(head);
-            break;
-    }
-}
-void examine_icode(QUAD* head)
-{
-    switch (architecture)
-    {
-#ifndef ORANGE_NO_MSIL
-        case ARCHITECTURE_MSIL:
-            msil_examine_icode(head);
-            break;
-#endif
-        case ARCHITECTURE_X86:
-            x86_examine_icode(head);
-            break;
-    }
-}
-int PreRegAlloc(QUAD* tail, SimpleBitSet& globalVars, SimpleBitSet& eobGlobals, int pass)
-{
-    switch (architecture)
-    {
-        case ARCHITECTURE_MSIL:
-            break;
-        case ARCHITECTURE_X86:
-            return x86PreRegAlloc(tail, globalVars, eobGlobals, pass);
-    }
-    return 1;
-}
-
-void CreateTempsAndBlocks(FunctionData* fd)
-{
-    blockArray.clear();
-    blockArray.resize(blockCount + 1000);
-    for (auto im : fd->imodeList)
-    {
-        if (im->offset)
-        {
-            switch (im->offset->type)
-            {
-                case se_const:
-                case se_absolute:
-                case se_auto:
-                case se_global:
-                case se_threadlocal:
-                case se_pc:
-                case se_structelem:
-                case se_tempref:
-                    switch (im->mode)
-                    {
-                        case i_immed:
-                            im->offset->sp->imaddress = im;
-                            break;
-                        case i_direct:
-                            im->offset->sp->imvalue = im;
-                            break;
-                        case i_ind: {
-                            IMODELIST* iml = Allocate<IMODELIST>();
-                            iml->next = im->offset->sp->imind;
-                            iml->im = im;
-                            im->offset->sp->imind = iml;
-                        }
-                        break;
-                    }
-            }
-        }
-    }
-    for (auto q = fd->instructionList; q; q = q->fwd)
-    {
-        if (q->dc.opcode == i_block)
-        {
-            blockArray[q->dc.v.label] = q->block;
-        }
-    }
-}
 /* coming into this routine we have two major requirements:
  * first, imodes that describe the same thing are the same object
  * second, identical expressions can be identified in that the temps
  * 		involved each time the expression is evaluated are the same
  */
 
+void InternalConflict(QUAD*) {}
 void Optimize(SimpleSymbol* funcsp)
 {
-    flowInit();
     // printf("optimization start\n");
     weed_goto();
 
@@ -262,49 +155,10 @@ void Optimize(SimpleSymbol* funcsp)
         RemoveCriticalThunks();
         RemoveInfiniteThunks();
     }
-
-    Precolor(false);
-    RearrangePrecolors();
-    /* backend modifies ICODE to improve code generation */
-    examine_icode(intermed_head);
-    /* register allocation - this first where we go into SSA form and backi s because
-     * at this point for global allocation we had to reuse original
-     * register names, but the register allocation phase works better
-     * when registers are disentangled and have smaller lifetimes
-     *
-     * while we are back in SSA form we do some improvements to the code that will
-     * help in register allocation and code generation.
-     */
-    definesInfo();
-    liveVariables();
-    doms_only(true);
-    TranslateToSSA();
-    /* lower for backend, e.g. do transformations that will improve the eventual
-     * code gen, such as picking scaled indexed modes, moving constants, etc...
-     */
-    Prealloc(1);
-    TranslateFromSSA(!(chosenAssembler->arch->denyopts & DO_NOREGALLOC));
-    peep_icode(false, dontOptimizeFunction); /* peephole optimizations at the ICODE level */
-    RemoveCriticalThunks();
-    removeDead(blockArray[0]); /* remove dead blocks */
-    /* now do the actual allocation */
-    if (!(chosenAssembler->arch->denyopts & DO_NOREGALLOC))
-    {
-        AllocateRegisters(intermed_head);
-        /* backend peephole optimization can sometimes benefit by knowing what is live */
-
-        CalculateBackendLives();
-    }
-    if (pinning)
-    {
-        RewriteForPinning();
-    }
-    peep_icode(true, dontOptimizeFunction); /* we do branche opts last to not interfere with other opts */
 }
 
 void ProcessFunction(FunctionData* fd)
 {
-    bool hasCanary = HasCanary(fd);
     // part of the runtime relies on EBP of the caller being set properly...
     currentFunction->noStackFrame &= !Optimizer::cparams.prm_stackprotect;
 
@@ -313,15 +167,6 @@ void ProcessFunction(FunctionData* fd)
     CreateTempsAndBlocks(fd);
     Optimize(currentFunction);
 
-    if (!(chosenAssembler->arch->denyopts & DO_NOREGALLOC))
-        AllocateStackSpace(hasCanary ? chosenAssembler->arch->type_sizes->a_addr : 0);
-    FillInPrologue(intermed_head, currentFunction);
-    // canary has priority over runtime checks so it must be first...
-    if (hasCanary)
-        CreateCanaryStubs(intermed_head, intermed_tail, currentFunction);
-    // order is important on these next two, to get the stack initialized properly
-    CreateBufferOverflowStubs(intermed_head, intermed_tail);
-    CreateUninitializedVariableStubs(intermed_head, intermed_tail);
     oFree();
 }
 void ProcessFunctions()
@@ -365,13 +210,11 @@ void ProcessFunctions()
 bool LoadFile(SharedMemory* parserMem)
 {
     bool rv = InputIntermediate(parserMem);
-    flow_init();
+    flowInit();
     SSAInit();
     oinit();
     constoptinit();
-    localprotect_init();
     SelectBackendData();
-    rewrite_x86_init();
     return rv;
 }
 void SaveFile(std::string& name, SharedMemory* optimizerMem)
@@ -484,8 +327,6 @@ int main(int argc, char* argv[]) MAINTRY
     {
         startTime = clock();
     }
-    regInit();
-    alloc_init();
     ProcessFunctions();
     std::string aa = inputFiles.size() ? inputFiles.front() : "";
     SaveFile(aa, optimizerMem);

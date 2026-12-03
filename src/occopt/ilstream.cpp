@@ -769,7 +769,7 @@ static void StreamTemps()
     int count = 0;
     for (auto t : cachedTemps)
     {
-        if (t->loadTemp | t->pushedtotemp)
+        if (t->loadTemp | t->pushedtotemp | t->invartemp)
             count++;
     }
     StreamIndex(count);
@@ -783,6 +783,8 @@ static void StreamTemps()
                 val |= TF_LOADTEMP;
             if (t->pushedtotemp)
                 val |= TF_PUSHEDTOTEMP;
+            if (t->invartemp)
+                val |= TF_INVARTEMP;
             StreamByte(val);
             StreamType(t->tp);
         }

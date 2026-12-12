@@ -84,7 +84,7 @@ the right to change and break the API at any time.
 
 ## Further knowledge
 
-It may help to read the [Google Test documentation](https://github.com/google/googletest/blob/master/googletest/docs/primer.md)
+It may help to read the [Google Test documentation](https://google.github.io/googletest/primer.html)
 as some of the structural aspects of the APIs are similar.
 
 ## Example usage
